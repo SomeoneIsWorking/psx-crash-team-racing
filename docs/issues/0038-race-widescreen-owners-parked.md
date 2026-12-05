@@ -1,7 +1,7 @@
 ---
 id: 38
 title: Race widescreen owners are parked, not landed
-status: fixed
+status: resolved
 tags: widescreen,race,hud
 created: 2026-10-14
 ---

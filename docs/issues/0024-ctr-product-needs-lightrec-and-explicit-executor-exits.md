@@ -1,12 +1,12 @@
 ---
 id: 24
 title: CTR product needs Lightrec and explicit executor exits
-status: open
+status: resolved
 symptom: Static execution and FrameCompleted unwinding are removed, but the replacement Lightrec path is not yet verified on the preserved frontier
 state_items: S009,S010
 tags: ctr,dynarec,lightrec,executor,frame-loop,migration
 created: 2026-09-04
-updated: 2026-09-12
+updated: 2026-12-05
 ---
 
 ## Root cause
@@ -194,3 +194,12 @@ scoped-PC ownership and have not been qualified for budget continuation by this 
 test. Representative interactive gameplay, independent state/device comparison,
 override/original-call coverage, invalidation controls, product link/selector proof, and released-
 host qualification remain required. The deleted static machinery must not return.
+
+## Resolution (2026-12-05)
+Root cause: CTR was built on a static dispatcher and `FrameCompleted` unwinding. The explicit-exit half is in the code:
+`FrameDriver::stepFrame` continues synchronized `BudgetExhausted` exits and finishes a field only on a typed
+`FrameBoundary` (`game/frame/frame_driver.cpp`), and every continuation refuses any other exit through
+`guest::propagateFrameBoundary` (`game/execution/guest_turns.cpp`). The Lightrec half is superseded: psxport dropped
+Lightrec for its own executor (`883972ed feat(cpu): run the guest on an interpreter; drop Lightrec and Lightning`), and
+the product reaches a player-driven race (`4cf85d1`) and warps to tracks (`a5f23e5`). The render-list faults recorded
+above (`0x8006AA80`, `0x8006C0FC`) were measured under Lightrec; any return of them belongs to issue 0023.

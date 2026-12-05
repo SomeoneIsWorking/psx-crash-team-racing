@@ -1,3 +1,12 @@
+---
+id: 37
+title: The retail VSync callback runs twice per field
+status: resolved
+tags: vblank,frame
+created: 2026-10-09
+updated: 2026-10-09
+---
+
 # The retail VSync callback runs twice per field
 
 Fixed 2026-10-09. Observed in a race: `gGT+0x1CE4` (incremented by the registered vblank callback `FUN_80034AA4`) rose by 2 per

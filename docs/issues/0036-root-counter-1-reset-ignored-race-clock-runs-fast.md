@@ -1,3 +1,12 @@
+---
+id: 36
+title: Race clock runs 4x: the guest's reset of root counter 1 was swallowed
+status: resolved
+tags: timing,rcnt,race
+created: 2026-10-09
+updated: 2026-10-09
+---
+
 # Race clock runs 4x: the guest's reset of root counter 1 was swallowed
 
 Fixed 2026-10-09 (psxport). Observed: in a race the HUD timer advanced 64 units (1/960 s) per host field, 14 s of HUD time

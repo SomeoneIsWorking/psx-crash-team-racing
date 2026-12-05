@@ -1,7 +1,7 @@
 ---
 id: 42
 title: At 16:9 the outer margin loses whole quads, leaving a sawtooth edge
-status: fixed
+status: resolved
 state_items: S006
 tags: widescreen,race,culling
 created: 2026-10-29

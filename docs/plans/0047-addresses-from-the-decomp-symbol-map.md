@@ -1,3 +1,10 @@
+---
+id: 47
+title: Guest addresses from the decomp symbol map
+status: planned
+created: 2026-11-17
+---
+
 # 0047 — Guest addresses from the decomp symbol map
 
 RE knowledge lives in the decomp; the port reads guest addresses from its symbol map as generated constants, never a

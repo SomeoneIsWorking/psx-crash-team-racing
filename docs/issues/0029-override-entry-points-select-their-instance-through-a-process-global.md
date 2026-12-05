@@ -1,3 +1,12 @@
+---
+id: 29
+title: The field driver's override entry points select their instance through a process global
+status: resolved
+tags: frame,structure
+created: 2026-10-08
+updated: 2026-12-05
+---
+
 # 0029 — the field driver's override entry points select their instance through a process global
 
 **Resolved title-side** (structural pass, behaviour-preserving). `CtrFrameDriver::active_` and
@@ -74,3 +83,8 @@ the rule prohibits, without a framework signature change.
 What (1) would still add, and remains a framework-arm item: the owner pointer travelling with the
 registration instead of being recovered through the `Game` back-pointer, which is shorter than a
 `dynamic_cast` on a hot override path and does not depend on the driver being reachable from `Core`.
+
+## Resolution (2026-12-05)
+Confirmed at HEAD: every field override in `game/frame/frame_driver.cpp` (`FrameDriver::onFrameTiming` and its
+siblings) resolves its owner with `core->game->frameDriverAs<FrameDriver>()`; no `active_` or `ScopedActiveDriver`
+remains in `game/`.

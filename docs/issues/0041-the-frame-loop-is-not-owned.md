@@ -1,3 +1,12 @@
+---
+id: 41
+title: The frame loop is not owned
+status: resolved
+tags: frame,cadence
+created: 2026-10-28
+updated: 2026-12-05
+---
+
 # 0041 — The frame loop is not owned
 
 Status: fixed (2026-11-14). Owner: `game/frame/frame_driver.cpp:FrameDriver::stepFrame`.
@@ -18,3 +27,9 @@ the frame-timing call, whose override only requests the boundary. `finishStep` d
 while the suffix waits (the VSync ISR cannot run inside an override), each field the guest clock reached
 (`Timing::vsyncFields`) with its VBlank callback, then runs the suffix and its DrawOTag, and commits the step's fields.
 The Crash Cove replay: 3306 steps, 5799 of 5827 vblanks at 0.5 tick, one stall.
+
+## Resolution
+Root cause: each step dispatched `0x8003C58C` for one field and answered every guest VSync with one field. Fixed in
+`60dc78b feat(frame): own one state-3 frame per step and replay RenderFrame for 60 fps`: `FrameDriver::stepFrame`
+(`game/frame/frame_driver.cpp`) runs one state-3 game frame per step with its draw section split out
+(`game/frame/draw_section.*`, `draw_replay.*`). The sections above describe the code before that commit.

@@ -1,3 +1,12 @@
+---
+id: 40
+title: A disc read holds one present for 200 ms
+status: resolved
+tags: cd,pacing
+created: 2026-10-27
+updated: 2026-10-28
+---
+
 # 0040 — A disc read holds one present for 200 ms
 
 Status: fixed (2026-10-28). Owner: `game/disc/async_disc_owner.cpp` (`DiscReadOwner::deliverIfDue`).
