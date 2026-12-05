@@ -144,3 +144,7 @@ Lightrec, which psxport has since dropped (`883972ed`); races now run and draw t
 observe them on `warp 3` and the Crash Cove replay). The next step is a reproduction on HEAD: a long attract or race run
 to the field where `docs/project-state.md` S005 places the fault; if it does not reproduce, close this as not
 reproducing on the current executor rather than as fixed.
+
+## Transcripts (2026-12-05)
+The PSX session transcripts name `0x8006AB00`/`0x0CC22321` only in the original Lightrec-era reports; no agent reported a
+fix or a reproduction on the current executor, and the user never mentioned it. Stays open.
