@@ -1,4 +1,32 @@
 {
+  "BF0221": {
+    "archive_entry": 221,
+    "sector_offset": 53405,
+    "byte_size": 1328,
+    "load_address": "0x8009F6FC",
+    "fnv64": "0xD541631C046D8C42"
+  },
+  "BF0222": {
+    "archive_entry": 222,
+    "sector_offset": 53406,
+    "byte_size": 5300,
+    "load_address": "0x8009F6FC",
+    "fnv64": "0x3F590CE00DEEC23F"
+  },
+  "BF0223": {
+    "archive_entry": 223,
+    "sector_offset": 53409,
+    "byte_size": 5564,
+    "load_address": "0x8009F6FC",
+    "fnv64": "0x5FE8C0F9F5B9B2AA"
+  },
+  "BF0224": {
+    "archive_entry": 224,
+    "sector_offset": 53412,
+    "byte_size": 3544,
+    "load_address": "0x8009F6FC",
+    "fnv64": "0xA46611187F2A20E5"
+  },
   "BF0225": {
     "archive_entry": 225,
     "sector_offset": 53414,
@@ -12,6 +40,20 @@
     "byte_size": 44216,
     "load_address": "0x800A0CB8",
     "fnv64": "0xE743473D19D04B24"
+  },
+  "BF0227": {
+    "archive_entry": 227,
+    "sector_offset": 53438,
+    "byte_size": 44344,
+    "load_address": "0x800A0CB8",
+    "fnv64": "0xF272A8E0FF1F56C6"
+  },
+  "BF0228": {
+    "archive_entry": 228,
+    "sector_offset": 53460,
+    "byte_size": 34208,
+    "load_address": "0x800A0CB8",
+    "fnv64": "0xB74145143E42B972"
   },
   "BF0229": {
     "archive_entry": 229,
@@ -33,6 +75,13 @@
     "byte_size": 60248,
     "load_address": "0x800AB9F0",
     "fnv64": "0xE63781B0BB53B0DC"
+  },
+  "BF0232": {
+    "archive_entry": 232,
+    "sector_offset": 53546,
+    "byte_size": 40068,
+    "load_address": "0x800AB9F0",
+    "fnv64": "0x7EB997AAF88F1FC9"
   },
   "BF0233": {
     "archive_entry": 233,

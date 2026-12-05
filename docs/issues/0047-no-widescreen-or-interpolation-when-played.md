@@ -1,7 +1,7 @@
 ---
 id: 0047
 title: No widescreen or interpolation when the user played it
-status: open
+status: resolved
 symptom: the user saw neither widening nor 60 fps interpolation in the player build
 state_items: [S006, S007]
 tags: [widescreen, interpolation, user-report]
@@ -18,3 +18,16 @@ settings) shows neither, reproduce it as the player starts the game, and fix it;
 
 ## Transcripts (2026-12-05)
 The transcripts hold only the report itself (main PSX session, 2026-12-05); no agent has worked it yet. Stays open.
+
+## Cause (2026-12-05)
+The desktop shortcut runs `build/player` without building (`PSXPORT_RUN_BUILT=1`, psxport
+`tools/port/launcher.py:build_product`), and `build/player/bin/ctr_port` was last built on 2026-11-15, before the
+16:9 margins (`LevelDrawMargins`, `HudAnchor`, 2026-11-17) landed. The player's last run
+(`~/.local/state/psxport/ctr/last-run.log`, 2026-11-21) also ended 45 s in, entering adventure mode, on the fault of
+issue 0048.
+
+## Shown
+HEAD with issue 0048's fix at the player's settings (aspect auto, fps60, ires 0, 4K sink), replaying the user's own
+sessions: the plan widens 512 -> 684, both margins are filled on the adventure hub, and 2,269 of 2,410 presents are
+composed in-betweens; consecutive presents 2000-2004 each move the idle kart between its logic poses
+(`scratch/ws47/interp/seq.png`). `build/player` was rebuilt from that commit, so the shortcut now launches it.
