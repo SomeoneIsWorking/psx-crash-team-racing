@@ -5,6 +5,7 @@ status: resolved
 symptom: the user saw neither widening nor 60 fps interpolation in the player build
 state_items: [S006, S007]
 tags: [widescreen, interpolation, user-report]
+updated: 2026-12-05
 created: 2026-12-05
 ---
 
@@ -31,3 +32,11 @@ HEAD with issue 0048's fix at the player's settings (aspect auto, fps60, ires 0,
 sessions: the plan widens 512 -> 684, both margins are filled on the adventure hub, and 2,269 of 2,410 presents are
 composed in-betweens; consecutive presents 2000-2004 each move the idle kart between its logic poses
 (`scratch/ws47/interp/seq.png`). `build/player` was rebuilt from that commit, so the shortcut now launches it.
+
+## Cause found (2026-12-05)
+
+`tools/run.py` launched `build/player/ctr_port` while the player build writes `build/player/bin/ctr_port`, so `./run.sh`
+built a fresh binary and then ran a stale one from the old layout (dated 2026-11-13, before this title's widescreen
+and interpolation work). psxport's `port.launcher.build_product` now returns the program it built and every title's
+launcher passes that to `exec_product`; the launcher resolves `build/player/bin/ctr_port`. Open until the
+player's next run shows widening and in-betweens.
