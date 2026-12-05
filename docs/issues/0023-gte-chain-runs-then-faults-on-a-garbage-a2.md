@@ -6,7 +6,7 @@ symptom: lw v1,0x74(a2) at 0x8006AB00 reads through corrupt a2=0x0CC22321
 state_items: S003,S005,S009
 tags: gte,frontier,data-fault
 created: 2026-08-28
-updated: 2026-10-04
+updated: 2026-12-05
 ---
 
 ## Observed boundary
@@ -137,3 +137,10 @@ native owners active. Then use the debug-only `RenderListBoundaryDiagnostic` to 
 bounded source chains, the post-publication store denominator, and the first writer. Do not patch the
 GTE consumer, alter the CdRead range, or substitute an address. Reaching this boundary proves wiring
 only; it does not resolve the corrupt producer or representative gameplay.
+
+## Status (2026-12-05)
+Open: the corrupt pair's writer was never named, and no commit fixes it. Every measurement above was taken under
+Lightrec, which psxport has since dropped (`883972ed`); races now run and draw through `0x8006AAA8` (issues 0042-0046
+observe them on `warp 3` and the Crash Cove replay). The next step is a reproduction on HEAD: a long attract or race run
+to the field where `docs/project-state.md` S005 places the fault; if it does not reproduce, close this as not
+reproducing on the current executor rather than as fixed.

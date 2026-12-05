@@ -1,3 +1,12 @@
+---
+id: 34
+title: Record replay misreads textures the device cache served stale
+status: resolved
+tags: record,gpu,texture
+created: 2026-10-08
+updated: 2026-10-08
+---
+
 # Record replay differs from the device where a draw samples VRAM written since gpu.c's texture cache was last invalidated
 
 Fixed 2026-10-08. Observed: Record path recordcheck at 1x 4:3 (`aspect=0`, `ires=1`) through intro, demo races and

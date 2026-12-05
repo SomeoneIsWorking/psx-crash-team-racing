@@ -1,7 +1,7 @@
 ---
 id: 43
 title: At 16:9 the loading flag does not cover the margins
-status: fixed
+status: resolved
 state_items: S006, S011
 tags: widescreen,loading
 created: 2026-10-29

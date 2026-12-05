@@ -1,7 +1,7 @@
 ---
 id: 46
 title: The Naughty Dog crate refuses Start for its first 5.8 seconds
-status: fixed
+status: resolved
 state_items: S011
 tags: skip,boot,logo
 created: 2026-11-17

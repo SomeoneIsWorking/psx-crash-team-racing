@@ -1,7 +1,7 @@
 ---
 id: 44
 title: CTR has no 60 fps interpolation
-status: fixed
+status: resolved
 state_items: S007
 tags: fps60,interpolation
 created: 2026-10-29

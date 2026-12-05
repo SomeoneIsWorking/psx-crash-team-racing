@@ -1,3 +1,12 @@
+---
+id: 29
+title: The field driver's override entry points select their instance through a process global
+status: resolved
+tags: frame,structure
+created: 2026-10-08
+updated: 2026-12-05
+---
+
 # 0029 — the field driver's override entry points select their instance through a process global
 
 **Resolved title-side** (structural pass, behaviour-preserving). `CtrFrameDriver::active_` and
@@ -5,8 +14,8 @@
 through the single `ctrFrameDriver(Core&)` in `game/core/frame_driver.{h,cpp}`, which reaches
 `core.game->frameDriver`. `RenderListBoundaryDiagnostic::active_` went the same way — its store-watch
 callback now reaches the observer for that exact `Core`. `discReadOwner(Core&)` uses the same
-resolver instead of repeating the downcast. The section "[quote removed]" below is the original
-analysis, kept because option 2 turned out to be title-local after all; see "[quote removed]".
+resolver instead of repeating the downcast. The section "What a fix would be" below is the original
+analysis, kept because option 2 turned out to be title-local after all; see "What actually fixed it".
 
 ## What the code does
 
@@ -58,7 +67,7 @@ The seam is `psx::cpu::NativeFunction`. Options, in increasing cost:
    `FrameDriver` it already holds. Title-local, but it needs a framework-visible accessor anyway, so
    it is really (1) with a narrower surface.
 3. Leave the global and make it per-`Core` state rather than class state. That keeps the framework
-   signature and still violates the "[quote removed]" rule in spirit, because
+   signature and still violates the "no process-global selects the instance" rule in spirit, because
    the lookup would have to be keyed by something the callback does not receive.
 
 Recommended: (1), owned by the framework arm, with this issue as the consumer that asked for it.
@@ -74,3 +83,8 @@ the rule prohibits, without a framework signature change.
 What (1) would still add, and remains a framework-arm item: the owner pointer travelling with the
 registration instead of being recovered through the `Game` back-pointer, which is shorter than a
 `dynamic_cast` on a hot override path and does not depend on the driver being reachable from `Core`.
+
+## Resolution (2026-12-05)
+Confirmed at HEAD: every field override in `game/frame/frame_driver.cpp` (`FrameDriver::onFrameTiming` and its
+siblings) resolves its owner with `core->game->frameDriverAs<FrameDriver>()`; no `active_` or `ScopedActiveDriver`
+remains in `game/`.

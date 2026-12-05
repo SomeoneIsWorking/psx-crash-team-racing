@@ -1,3 +1,12 @@
+---
+id: 35
+title: Character select aborts: VSync(-1) has no declared libetc counter
+status: resolved
+tags: vsync,hle,race
+created: 2026-10-09
+updated: 2026-10-09
+---
+
 # Character select aborts: VSync(-1) has no declared libetc counter
 
 Fixed 2026-10-09. Observed: Arcade, Single, 1P, Easy, Select Character, Cross aborted the product with

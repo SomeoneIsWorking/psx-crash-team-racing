@@ -1,3 +1,12 @@
+---
+id: 28
+title: The frame-timing bridge reads the game-state descriptor it never checks
+status: open
+tags: frame,latent
+created: 2026-10-08
+updated: 2026-12-05
+---
+
 # 0028 — the frame-timing bridge dereferences the game-state descriptor it never checks, and the
 # function below it checks the very same pointer
 
@@ -52,3 +61,7 @@ uses, and refuse — or take the documented absent-descriptor answer — when it
 functions cannot disagree about whether the descriptor exists. That is a behaviour change on a path
 no recorded run exercises, which is precisely why it should be a deliberate, separately-tested change
 and not a side effect of moving code between files.
+
+## Status (2026-12-05)
+Still open at HEAD: `FrameSuffix::completeFieldTiming` (`game/frame/frame_suffix.cpp`) reads `[r3 + 0x256C]` without
+the zero check `FrameSuffix::readWaitState` makes on the same descriptor.

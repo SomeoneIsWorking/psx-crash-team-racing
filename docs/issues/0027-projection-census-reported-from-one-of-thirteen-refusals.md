@@ -1,3 +1,12 @@
+---
+id: 27
+title: The projection census is reported from 1 of the 13 places a field can die
+status: resolved
+tags: diagnostics,frame
+created: 2026-10-08
+updated: 2026-12-05
+---
+
 # 0027 — The projection census is reported from 1 of the 13 places a field can die
 
 Found while extracting the field owners out of `game/core/frame_driver.cpp` into
@@ -58,8 +67,8 @@ mode the comment above was written to prevent.
 The obvious fix — call `reportCensus()` before every `std::abort()` — is wrong as stated. The census
 owner lives in `ProjectionOwner`, which is a `CtrFrameDriver` member, and eight of the thirteen
 refusals are inside owners that do not hold it. Giving every owner a `ProjectionOwner&` to call on
-its way out would spread one reporting obligation across eight files, which is the "[quote removed]"
-failure rather than a fix.
+its way out would spread one reporting obligation across eight files, which is the "copy a policy
+into a second place" failure rather than a fix.
 
 The shape that does not spread it: one process- or run-scoped teardown that reports the census on
 the way to `std::abort()`, reached through a single named refusal, so that the obligation has exactly
@@ -71,3 +80,9 @@ API consequence, so it is recorded here rather than taken.
 - The `std::abort()` refusals themselves have no automated coverage in this repository, for the same
   reason: an in-process `main()` with no death-test facility. `docs/project-state.md` already
   records this for `ProjectionOwner`'s `std::abort()`.
+
+## Resolution (2026-12-05)
+Root cause: the census had one reporting site among thirteen aborts. At HEAD there is no projection census at all:
+`game/video/projection_owner.*` and `game/frame/*` carry no `reportCensus` or census counter (the frame owners were
+re-landed without it, `ac85f94 add(frame): frame_driver`), so no refusal can skip a report. A new census starts from
+the single-teardown shape above.

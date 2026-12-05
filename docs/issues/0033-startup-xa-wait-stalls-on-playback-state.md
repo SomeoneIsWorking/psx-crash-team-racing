@@ -1,3 +1,12 @@
+---
+id: 33
+title: Startup XA wait stalls on the playback-state word
+status: resolved
+tags: cd,xa,boot
+created: 2026-10-08
+updated: 2026-10-08
+---
+
 # Startup XA wait stalls on the playback-state word
 
 Fixed 2026-10-08. State zero waits at `0x8003C94C` on `[0x8008D708]`, which only CTR's libcd callbacks move.
