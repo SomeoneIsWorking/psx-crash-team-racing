@@ -65,3 +65,7 @@ and not a side effect of moving code between files.
 ## Status (2026-12-05)
 Still open at HEAD: `FrameSuffix::completeFieldTiming` (`game/frame/frame_suffix.cpp`) reads `[r3 + 0x256C]` without
 the zero check `FrameSuffix::readWaitState` makes on the same descriptor.
+
+## Transcripts (2026-12-05)
+The transcripts mention `completeFieldTiming` only in the 2026-11-14 frame-suffix rewrite summary, which kept the bridge;
+no fix was reported and the user never raised it. Stays open.
