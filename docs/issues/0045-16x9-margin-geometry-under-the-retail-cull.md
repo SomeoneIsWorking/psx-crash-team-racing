@@ -26,3 +26,9 @@ Draw margin-only geometry from a list beside retail's: run the cull at retail wi
 ## 2026-11-17
 The per-quad reject is owned (issue 0042); what still bounds the margins is the retail frustum's block lists, which
 the wide redraw reuses. On the Crash Cove replay the margins fill at fields 5,700-5,998.
+
+## Transcripts (2026-12-05)
+The transcripts show the filing with the withdrawn `ViewFrustumOwner` (`a44fd44` on main, reported as `e831fc0` before a history rewrite, 2026-10-29) and no later agent claim
+that the host-side margin list was built. The user reported on 2026-12-05 that CTR showed no widening when played ("[quote removed]"
+, issue 0047).
+Stays open.

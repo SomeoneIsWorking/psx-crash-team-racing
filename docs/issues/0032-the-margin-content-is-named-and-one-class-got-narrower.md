@@ -130,3 +130,8 @@ Each of these would make finding 1 wrong, and each is a measurement rather than 
   equality is what rules that out **for this pair of captures**, and nothing rules it out for the next.
 * If a scene with different content is censused, the coordinate identity no longer implies the widening
   left the class alone.
+
+## Transcripts (2026-12-05)
+No session after the 2026-09-29 census returns to this issue. The user reported on 2026-12-05 that CTR showed no
+widening when played ("[quote removed]"
+, issue 0047). Stays open.
