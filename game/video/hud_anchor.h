@@ -13,13 +13,13 @@ namespace ctr {
 // The race HUD at the screen's edges: each element's packets, wholly left or right of the centre column, move to that
 // edge of the drawn picture (psxport anchorHudElement); one across the centre stays. The elements are
 // UI_RenderFrame_Racing's drawers, and the text and GT4 calls it makes itself (the big position number, the turbo
-// count). The rank suffix and the wumpa count each lead a group: the HUD instance beside it (the rank digit, the
-// fruit), drawn later in the frame by RenderBucket_Execute, takes the same shift. Guest RAM keeps the authored 4:3
-// layout.
+// count), and UI_RenderFrame_AdvHub's relic, key and trophy counts. The rank suffix, the wumpa count and each hub count
+// lead a group: the HUD instance beside it (the rank digit, the fruit, the relic, key or trophy), drawn later in the
+// frame by RenderBucket_Execute, takes the same shift. Guest RAM keeps the authored 4:3 layout.
 class HudAnchor final {
 public:
   // A 2D element and the HUD instance drawn beside it.
-  enum class Group : uint8_t { Rank, Wumpa, Count };
+  enum class Group : uint8_t { Rank, Wumpa, Relic, Key, Trophy, Count };
 
   // The element drawers and the instance pass the frame driver owns for each field.
   [[nodiscard]] static std::span<const FieldOverrideBinding> bindings();

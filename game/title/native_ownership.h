@@ -210,6 +210,10 @@ inline constexpr uint32_t kUiWeaponDrawSelf = 0x800507E0u;
 inline constexpr uint32_t kUiWeaponDrawBg = 0x80050AF8u;
 inline constexpr uint32_t kUiDrawNumWumpa = 0x80050C20u;
 inline constexpr uint32_t kUiDrawNumTimebox = 0x80050E6Cu;
+// UI_RenderFrame_AdvHub's counters, each beside its HUD instance.
+inline constexpr uint32_t kUiDrawNumRelic = 0x80050F18u;
+inline constexpr uint32_t kUiDrawNumKey = 0x80050FC4u;
+inline constexpr uint32_t kUiDrawNumTrophy = 0x80051070u;
 inline constexpr uint32_t kUiDrawSpeedNeedle = 0x800511C0u;
 inline constexpr uint32_t kUiDrawSpeedBg = 0x800516ACu;
 inline constexpr uint32_t kUiJumpMeterDraw = 0x80051E24u;
@@ -227,6 +231,16 @@ inline constexpr uint32_t kRenderListInstanceOffset = 4u;
 // The HUD instances a driver's rank suffix and wumpa count sit beside (instBigNum, instFruitDisp).
 inline constexpr uint32_t kDriverRankDigitOffset = 0x498u;
 inline constexpr uint32_t kDriverWumpaFruitOffset = 0x49Cu;
+// The adventure hub's HUD instances keep no pointer: each is the one whose model is its static model and whose thread
+// ticks with UI_ThTick_Reward.
+inline constexpr uint32_t kUiThTickReward = 0x8004C850u;
+inline constexpr uint32_t kTrackerModelsOffset = 0x2160u;
+inline constexpr uint32_t kModelRelic = 0x61u;
+inline constexpr uint32_t kModelTrophy = 0x62u;
+inline constexpr uint32_t kModelKey = 0x63u;
+inline constexpr uint32_t kInstanceModelOffset = 0x18u;
+inline constexpr uint32_t kInstanceThreadOffset = 0x6Cu;
+inline constexpr uint32_t kThreadTickOffset = 0x2Cu;
 
 // Overlay 233's CS_Thread_UseOpcode; its call with no instance tests the scene's Start skip.
 inline constexpr uint32_t kCutsceneUseOpcode = 0x800AC840u;
