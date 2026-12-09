@@ -38,6 +38,51 @@ void LoadRemoval::onRequestLevelLoad(Core *core) {
   }
 }
 
+// A hub's stream runs one queued file per loop turn, the next after its callback and three VBlanks after a VRAM
+// file; the turns run here, between two frames where the guest takes its interrupts, as undisplayed fields. The queue
+// itself waits for the XA task to idle (one drive reads either), so a clip that plays holds the stream: that wait is
+// the voice's, not the load's, and the stream is left to retail's own pump until the clip ends.
+void LoadRemoval::onFieldStart(Core &c) {
+  const auto pending = [&c] {
+    return c.mem_r8(native::kLoadQueueCount) != 0u || c.mem_r32(native::kLoadInProgress) != 0u;
+  };
+  if (!enabled() || c.mem_r32(native::kLoadingStageAddress) != native::kNoLoadRequest || !pending()) {
+    return;
+  }
+  const uint32_t tracker = c.mem_r32(c.r[psx::cpu::kGp] + native::kGameStateGpOffset);
+  const uint32_t level = c.mem_r32(tracker + native::kTrackerLevelIdOffset);
+  if (level < native::kFirstHubLevel || level > native::kLastHubLevel) {
+    return;
+  }
+  // The field resumes the main loop with the registers it stopped with.
+  const R3000 resume = c;
+  uint32_t waited = 0;
+  while (pending() && c.mem_r32(native::kXaState) == 0u) {
+    if (++waited > kMaxWaitFields) {
+      lucent::error("ctr-load", "the hub stream waited {} undisplayed fields", waited);
+      std::abort();
+    }
+    guest::callToReturn(c, native::kNextQueuedFile, "LOAD_NextQueuedFile");
+    session(c).discRead.deliverPending(c);
+    c.game->frameDriverAs<FrameDriver>().idleField(c);
+  }
+  static_cast<R3000 &>(c) = resume;
+  if (waited != 0u) {
+    lucent::info("ctr-load", "hub stream in {} undisplayed fields", waited);
+  }
+}
+
+void LoadRemoval::onHubSwapNow(Core *core) {
+  Core &c = *core;
+  const uint32_t tracker = c.mem_r32(c.r[psx::cpu::kGp] + native::kGameStateGpOffset);
+  if (enabled() && c.mem_r32(tracker + native::kTrackerHubLevelPointerOffset) == 0u) {
+    // LOAD_Hub_Main cleared the request before calling; asked again, the next frame finds the stream in or still out.
+    c.mem_w8(tracker + native::kTrackerHubSwapRequestOffset, 1u);
+    return;
+  }
+  guest::callOriginalToReturn(c, native::kHubSwapNow, "LOAD_Hub_SwapNow");
+}
+
 void LoadRemoval::onTenStages(Core *core) {
   Core &c = *core;
   const uint32_t tracker = c.r[psx::cpu::kA0];
@@ -82,7 +127,8 @@ void LoadRemoval::onTenStages(Core *core) {
       byStage += lucent::format(" s{}={}", i, waitedAtStage[i]);
     }
   }
-  lucent::info("ctr-load", "stages {} -> {}: {} calls, {} undisplayed fields ({})", first, stage, calls, waited, byStage);
+  lucent::info(
+      "ctr-load", "stages {} -> {}: {} calls, {} undisplayed fields ({})", first, stage, calls, waited, byStage);
   c.r[psx::cpu::kV0] = static_cast<uint32_t>(stage);
 }
 

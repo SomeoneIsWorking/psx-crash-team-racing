@@ -47,8 +47,10 @@ public:
   // One field the guest clock spends without a present or a pad read: `deliverFields` for a field nobody sees.
   void idleField(Core &core);
 
-  // Arms a track arrival; the next field raises it through the guest's own level-load request.
+  // Arms a track or adventure hub arrival; the next field raises it through the guest's own level-load request.
   std::string armWarp(uint32_t level);
+  std::string armHubLink(uint32_t link, bool thenSwap);
+  std::string armHubSwap();
 
 private:
   // Guest overrides are bare function pointers, so each callsite needs its own entry point.

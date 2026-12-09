@@ -50,6 +50,7 @@ inline constexpr uint32_t kStartupAudioService = 0x8001D06Cu;
 inline constexpr uint32_t kStartupAudioLoop = 0x8003C94Cu;
 inline constexpr uint32_t kStartupAudioServiceReturn = kStartupAudioLoop;
 inline constexpr uint32_t kStartupAudioWaitState = 0x8008D708u;
+inline constexpr uint32_t kXaState = kStartupAudioWaitState;
 // CDSYS_XAPauseRequest: a playing or starting XA clip fades out; the SPU IRQ callback finishes it and the service
 // call idles the task.
 inline constexpr uint32_t kXaPauseRequest = 0x8001CF98u;
@@ -251,6 +252,36 @@ inline constexpr uint32_t kRaceFlagSetDrawOrder = 0x80043F8Cu;
 inline constexpr uint32_t kRaceFlagSetFullyOffScreen = 0x80044058u;
 inline constexpr uint32_t kRaceFlagSetCanDraw = 0x80044088u;
 inline constexpr uint32_t kRaceFlagSetFullyOnScreen = 0x8004402Cu;
+// The adventure's own setup: GAMEPROG_NewProfile_InsideAdv(&advProgress) clears the profile (character -1, hub 0x1A).
+inline constexpr uint32_t kNewAdventureProfile = 0x80026CB8u;
+inline constexpr uint32_t kAdventureProgress = 0x8008FBA4u;
+// gameMode1 and gameMode2 bits the main menu's adventure route and the hub's warp pads set and clear.
+inline constexpr uint32_t kGameModeBattle = 0x20u;
+inline constexpr uint32_t kGameModeTimeTrial = 0x20000u;
+inline constexpr uint32_t kGameModeAdventure = 0x80000u;
+inline constexpr uint32_t kGameModeAdventureArena = 0x100000u;
+inline constexpr uint32_t kGameModeArcade = 0x400000u;
+inline constexpr uint32_t kGameModeAdventureCup = 0x10000000u;
+inline constexpr uint32_t kGameMode2CupAnyKind = 0x10u;
+// Loading.OnBegin: bits LOAD_LevelFile's start adds to and removes from gameMode1 (a warp pad removes the arena bit).
+inline constexpr uint32_t kLoadingAddModeBits = 0x8008D100u;
+inline constexpr uint32_t kLoadingRemoveModeBits = 0x8008D104u;
+// The adventure hubs, N. Sanity Beach's neighbours included: GEM_STONE_VALLEY .. CITADEL_CITY.
+inline constexpr uint32_t kFirstHubLevel = 0x19u;
+inline constexpr uint32_t kLastHubLevel = 0x1Du;
+// LOAD_Hub_Main 0x80033318 (once per frame from MainFrame_ResetDB), LOAD_Hub_ReadFile 0x80032FFC queues the next hub's
+// three files and LOAD_Hub_SwapNow 0x80033108 stalls on them with VSync(0) until the level pointer appears.
+inline constexpr uint32_t kHubSwapNow = 0x80033108u;
+inline constexpr uint32_t kLoadingStageAddress = 0x8008D0F8u;
+inline constexpr uint32_t kLoadInProgress = 0x8008D0A4u;
+inline constexpr uint32_t kLoadQueueCount = 0x8008D0A2u;
+inline constexpr uint32_t kTrackerHubLevelPointerOffset = 0x164u;
+inline constexpr uint32_t kTrackerActiveMempackOffset = 0x254Au;
+inline constexpr uint32_t kTrackerHubSwapRequestOffset = 0x2574u;
+// Driver.stepFlagSet: bits 4-5 the hub link the driver stands in (1..3), bits 6-7 a swap now.
+inline constexpr uint32_t kDriverStepFlagsOffset = 0xBCu;
+inline constexpr uint32_t kStepFlagsHubLinkMask = 0x30u;
+inline constexpr uint32_t kStepFlagsHubLinkShift = 4u;
 // LOAD_TenStages(gGT, stage, bigfile) returns the next stage; -2 is its end.
 inline constexpr uint32_t kTenStages = 0x80033610u;
 // sdata Loading.stage (-4 requested, 0..9 the stages, -1 idle) and the loading flag's position word.

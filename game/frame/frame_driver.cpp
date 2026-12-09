@@ -53,7 +53,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 14> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 15> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -67,6 +67,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
       {native::kCutsceneUseOpcode, "crate logo skip", CrateLogoSkip::useOpcode, native::kCutsceneImage},
       {native::kRequestLevelLoad, "level load request owner", LoadRemoval::onRequestLevelLoad},
+      {native::kHubSwapNow, "hub swap owner", LoadRemoval::onHubSwapNow},
       {native::kTenStages, "load stages owner", LoadRemoval::onTenStages},
   }};
   // The first boot's stage 0 waits on its copyright TIM through the boot resource owner, a continuation the stage
@@ -101,7 +102,10 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     bootEntered_ = true;
     execution = dispatchField(core, core.pc);
   } else {
-    warp_.apply(core);
+    if (warp_.apply(core)) {
+      lucent::info("ctr-warp", "applied at displayed field {}", field_.completedFields());
+    }
+    LoadRemoval::onFieldStart(core);
     execution = dispatchField(core, native::kFrameLoopResume, native::kFrameOwner);
     if (execution->reason == psx::cpu::ExecutionExitReason::GuestReturn) {
       session(core).drawReplay.frame().beforeDraw(core);
@@ -256,6 +260,14 @@ HudAnchor &FrameDriver::hudAnchor() {
 
 std::string FrameDriver::armWarp(uint32_t level) {
   return warp_.arm(level);
+}
+
+std::string FrameDriver::armHubLink(uint32_t link, bool thenSwap) {
+  return warp_.armHubLink(link, thenSwap);
+}
+
+std::string FrameDriver::armHubSwap() {
+  return warp_.armHubSwap();
 }
 
 void FrameDriver::onStartupGpuVSync(Core *core) {
