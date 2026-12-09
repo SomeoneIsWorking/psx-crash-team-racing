@@ -8,20 +8,32 @@ class Core;
 
 namespace ctr {
 
-// A track arrival of the warp catalogue: armed between fields while a race runs, applied at the next field start
-// through the guest's own level-load request, which main-loop state 3 consumes through its loader.
+// A debug arrival armed between fields and applied at the next field start through the guest's own owners: a track or
+// an adventure hub through the level-load request that main-loop state 3 consumes, or a hub link or swap through the
+// step flags LOAD_Hub_Main reads each frame.
 class LevelWarp {
 public:
   // Arms a level the debug menu checked against legal(); the returned text answers the client.
   std::string arm(uint32_t level);
-  // Raises the armed request once the race still allows one; returns the level requested.
+  // A driver standing in hub link `link` (0..2): LOAD_Hub_Main queues the connected hub's files.
+  std::string armHubLink(uint32_t link, bool thenSwap);
+  // The swap trigger: LOAD_Hub_Main swaps to the hub the last link queued.
+  std::string armHubSwap();
+  // Raises the armed request once the scene still allows one; returns the level requested (0 for a hub step).
   std::optional<uint32_t> apply(Core &core);
 
-  // A race track is running and the guest has no load of its own pending.
+  // A race track or adventure hub is running and the guest has no load of its own pending.
   static bool legal(Core &core);
 
 private:
-  std::optional<uint32_t> armed_;
+  enum class Step : uint8_t { Level, HubLink, HubSwap };
+  struct Request {
+    Step step;
+    uint32_t value;
+  };
+  std::optional<Request> armed_;
+  // The swap trigger the field after a link, as a driver crossing a seam in one frame would raise it.
+  bool swapAfterLink_ = false;
 };
 
 } // namespace ctr
