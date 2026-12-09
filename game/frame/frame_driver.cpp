@@ -10,12 +10,14 @@
 #include "frame/retail_return.h"
 #include "frame/vsync_bridge.h"
 #include "game.h"
+#include "load/load_removal.h"
 #include "runtime/session.h"
 #include "title/native_ownership.h"
 
 #include <array>
 #include <cstdlib>
 #include <lucent/log.h>
+#include <span>
 #include <utility>
 
 namespace ctr {
@@ -51,7 +53,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 12> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 14> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -64,8 +66,14 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kDmaCallback, "DMA callback registration owner", onDmaCallbackRegistration},
       {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
       {native::kCutsceneUseOpcode, "crate logo skip", CrateLogoSkip::useOpcode, native::kCutsceneImage},
+      {native::kRequestLevelLoad, "level load request owner", LoadRemoval::onRequestLevelLoad},
+      {native::kTenStages, "load stages owner", LoadRemoval::onTenStages},
   }};
-  const FieldOverrideScope overrides(core, fieldOverrides);
+  // The first boot's stage 0 waits on its copyright TIM through the boot resource owner, a continuation the stage
+  // loop cannot hold; it is the last binding, left out until retail clears the flag.
+  const bool firstBootLoad = core.mem_r32(native::kFirstBootFlag) != 0u;
+  const FieldOverrideScope overrides(
+      core, std::span(fieldOverrides).first(fieldOverrides.size() - (firstBootLoad ? 1u : 0u)));
   const FieldOverrideScope hudOverrides(core, HudAnchor::bindings());
   field_.beginField();
 
@@ -121,7 +129,7 @@ std::optional<psx::cpu::ExecutionResult> FrameDriver::resumeOwedContinuation(Cor
   return std::nullopt;
 }
 
-void FrameDriver::deliverFields(Core &core) {
+void FrameDriver::deliverFields(Core &core, bool displayed) {
   // A field's wait spans the field edges the guest clock already ran past.
   const uint32_t fields = core.game->timing.vsyncFields(1u);
   for (uint32_t field = 0; field < fields; ++field) {
@@ -133,10 +141,18 @@ void FrameDriver::deliverFields(Core &core) {
     // The VBlank callback the advance raised, and a DrawSync callback still owed.
     frameCallbacks_.deliverField(core);
     // libpad reads the pad each VBlank; XA playback is pull-driven (state zero waits on the clip task at 0x8008D708).
-    core.game->pad.serviceFrame();
-    core.game->spu_audio.frame();
+    if (displayed) {
+      core.game->pad.serviceFrame();
+    }
+    core.game->spu_audio.frame(displayed);
   }
-  stepFields_ += fields;
+  if (displayed) {
+    stepFields_ += fields;
+  }
+}
+
+void FrameDriver::idleField(Core &core) {
+  deliverFields(core, false);
 }
 
 void FrameDriver::closeFrame(Core &core) {
@@ -152,7 +168,7 @@ void FrameDriver::closeFrame(Core &core) {
                     core.pc);
       std::abort();
     }
-    deliverFields(core);
+    deliverFields(core, true);
   }
   frameSuffix_.finish(core);
   // DrawOTag's draw completed synchronously, so its DrawSync callback is owed before the next frame runs.
@@ -166,8 +182,9 @@ void FrameDriver::finishStep(Core &core) {
   }
   // A step that ended without the suffix's wait (boot, a load) yields one field on the guest clock.
   if (stepFields_ == 0u) {
-    deliverFields(core);
+    deliverFields(core, true);
   }
+  loadTrace_.observe(core, field_.completedFields());
   field_.finishField(core, std::exchange(stepFields_, 0u));
 }
 
