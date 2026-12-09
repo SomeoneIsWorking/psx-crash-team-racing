@@ -250,5 +250,17 @@ inline constexpr uint32_t kRaceFlagIsTransitioning = 0x80043F44u;
 inline constexpr uint32_t kRaceFlagSetDrawOrder = 0x80043F8Cu;
 inline constexpr uint32_t kRaceFlagSetFullyOffScreen = 0x80044058u;
 inline constexpr uint32_t kRaceFlagSetCanDraw = 0x80044088u;
+inline constexpr uint32_t kRaceFlagSetFullyOnScreen = 0x8004402Cu;
+// LOAD_TenStages(gGT, stage, bigfile) returns the next stage; -2 is its end.
+inline constexpr uint32_t kTenStages = 0x80033610u;
+// sdata Loading.stage (-4 requested, 0..9 the stages, -1 idle) and the loading flag's position word.
+inline constexpr uint32_t kLoadStage = 0x8008D45Cu;
+inline constexpr uint32_t kRaceFlagPosition = 0x8008D444u;
+// The main loop's per-iteration pumps: the load queue (one file per iteration) and the XA pause at its end.
+inline constexpr uint32_t kNextQueuedFile = 0x80032DC0u;
+inline constexpr uint32_t kXaPauseAtEnd = 0x8001D06Cu;
+// sdata boolFirstBoot: set until stage 0 of the first load clears it.
+inline constexpr uint32_t kFirstBootFlag = 0x8008D0BCu;
+inline constexpr int32_t kLoadFinishedStage = -2;
 
 } // namespace ctr::native

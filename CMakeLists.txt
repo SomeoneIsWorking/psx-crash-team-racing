@@ -52,6 +52,8 @@ add_library(
   game/execution/guest_turns.cpp
   game/execution/platform_leaves.cpp
   game/execution/spu_dma_callback_registration.cpp
+  game/load/load_removal.cpp
+  game/load/load_trace.cpp
   game/frame/draw_replay.cpp
   game/frame/draw_section.cpp
   game/frame/field_boundary.cpp

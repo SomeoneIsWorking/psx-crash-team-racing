@@ -11,6 +11,7 @@
 #include "frame/frame_callback_owner.h"
 #include "frame/frame_suffix.h"
 #include "game_runtime.h"
+#include "load/load_trace.h"
 #include "video/hud_anchor.h"
 #include "video/level_draw_margins.h"
 #include "video/presentation_owner.h"
@@ -43,6 +44,9 @@ public:
   [[nodiscard]] const PresentationOwner &presentation() const;
   [[nodiscard]] HudAnchor &hudAnchor();
 
+  // One field the guest clock spends without a present or a pad read: `deliverFields` for a field nobody sees.
+  void idleField(Core &core);
+
   // Arms a track arrival; the next field raises it through the guest's own level-load request.
   std::string armWarp(uint32_t level);
 
@@ -65,7 +69,7 @@ private:
   // The owed continuation; a guest turn it ran is the field's.
   std::optional<psx::cpu::ExecutionResult> resumeOwedContinuation(Core &core);
   // The frame driver's display field: the clock's advance with its VBlank and DrawSync callbacks, the pad and the SPU.
-  void deliverFields(Core &core);
+  void deliverFields(Core &core, bool displayed);
   // RenderFrame reached its suffix: fields until the suffix's wait holds no more, then the suffix and its DrawOTag.
   void closeFrame(Core &core);
   // Commits the fields the step delivered.
@@ -91,6 +95,7 @@ private:
   SpuDmaCallbackRegistration spuDmaRegistration_;
   FrameSuffix frameSuffix_;
   LevelWarp warp_;
+  LoadTrace loadTrace_;
   uint64_t budgetExitsThisField_ = 0;
   static constexpr uint32_t kMaxFrameFields = 4u;
   // The fields this step delivered.
