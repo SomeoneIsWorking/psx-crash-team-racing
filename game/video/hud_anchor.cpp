@@ -45,6 +45,9 @@ constexpr std::array kElements{
     Element{.address = native::kUiWeaponDrawBg, .name = "HUD UI_Weapon_DrawBG"},
     Element{.address = native::kUiDrawNumWumpa, .name = "HUD UI_DrawNumWumpa", .group = HudAnchor::Group::Wumpa},
     Element{.address = native::kUiDrawNumTimebox, .name = "HUD UI_DrawNumTimebox"},
+    Element{.address = native::kUiDrawNumRelic, .name = "HUD UI_DrawNumRelic", .group = HudAnchor::Group::Relic},
+    Element{.address = native::kUiDrawNumKey, .name = "HUD UI_DrawNumKey", .group = HudAnchor::Group::Key},
+    Element{.address = native::kUiDrawNumTrophy, .name = "HUD UI_DrawNumTrophy", .group = HudAnchor::Group::Trophy},
     Element{.address = native::kUiDrawSpeedNeedle, .name = "HUD UI_DrawSpeedNeedle"},
     Element{.address = native::kUiDrawSpeedBg, .name = "HUD UI_DrawSpeedBG"},
     Element{.address = native::kUiJumpMeterDraw, .name = "HUD UI_JumpMeter_Draw"},
@@ -54,8 +57,30 @@ constexpr std::array kElements{
     Element{.address = native::kDecalHudDrawPolyGt4, .name = "HUD DecalHUD_DrawPolyGT4", .fromRaceFrameOnly = true},
 };
 
-constexpr std::array<uint32_t, static_cast<std::size_t>(HudAnchor::Group::Count)> kGroupInstanceOffsets{
-    native::kDriverRankDigitOffset, native::kDriverWumpaFruitOffset};
+// A group's instance: the one in the player's driver slot, or the reward instance of a static model.
+struct GroupInstance {
+  uint32_t driverOffset = 0;
+  uint32_t rewardModel = 0;
+};
+
+constexpr std::array<GroupInstance, static_cast<std::size_t>(HudAnchor::Group::Count)> kGroupInstances{{
+    {.driverOffset = native::kDriverRankDigitOffset},
+    {.driverOffset = native::kDriverWumpaFruitOffset},
+    {.rewardModel = native::kModelRelic},
+    {.rewardModel = native::kModelKey},
+    {.rewardModel = native::kModelTrophy},
+}};
+
+bool isGroupInstance(Core &core, const GroupInstance &group, uint32_t tracker, uint32_t driver,
+                     uint32_t instance) {
+  if (group.driverOffset != 0u) {
+    return driver != 0u && instance == core.mem_r32(driver + group.driverOffset);
+  }
+  const uint32_t model = core.mem_r32(tracker + native::kTrackerModelsOffset + group.rewardModel * 4u);
+  const uint32_t thread = core.mem_r32(instance + native::kInstanceThreadOffset);
+  return model != 0u && core.mem_r32(instance + native::kInstanceModelOffset) == model && thread != 0u &&
+         core.mem_r32(thread + native::kThreadTickOffset) == native::kUiThTickReward;
+}
 
 // Longer than any list the instance pool can queue.
 constexpr uint32_t kRenderListLimit = 0x10000u;
@@ -151,7 +176,7 @@ void HudAnchor::drawInstances(Core &core) {
     const uint32_t instance =
         core.mem_r32(list + entry * native::kRenderListEntryBytes + native::kRenderListInstanceOffset);
     for (std::size_t group = 0; group < shifts.size(); ++group) {
-      if (shifts[group] != 0 && driver != 0u && instance == core.mem_r32(driver + kGroupInstanceOffsets[group])) {
+      if (shifts[group] != 0 && isGroupInstance(core, kGroupInstances[group], tracker, driver, instance)) {
         targets.push_back({.entry = entry, .dx = shifts[group]});
       }
     }
