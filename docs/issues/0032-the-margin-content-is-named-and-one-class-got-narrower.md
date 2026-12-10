@@ -133,5 +133,4 @@ Each of these would make finding 1 wrong, and each is a measurement rather than 
 
 ## Transcripts (2026-12-05)
 No session after the 2026-09-29 census returns to this issue. The user reported on 2026-12-05 that CTR showed no
-widening when played (as with CTR, c-12 and Toy Story 2 had no widening or
-interpolation work when last checked, issue 0047). Stays open.
+widening when played (CTR, C-12 and Toy Story 2 showed no widening or interpolation when last played, issue 0047). Stays open.
