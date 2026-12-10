@@ -67,7 +67,7 @@ provably did not touch them.
 
 `0x68` reaches off-screen to `x0 = -1024`, so it is a scissored or clipped draw class rather than a
 bounded one, and that is why its coordinates can be identical while its visible extent does not move.
-**That is the concrete referent for "[quote removed]": two GP0 classes,
+**That is the concrete referent for "2D content a projection change cannot reach": two GP0 classes,
 22.0% of the frame's primitives, derived from something other than the horizontal projection.**
 `CtrGeometryProjectionOwner` already narrowed the 3D submission path to ten `jal`-reachable
 submitters; this is the other half of the frame, and it has no equivalent owner yet.
@@ -133,5 +133,4 @@ Each of these would make finding 1 wrong, and each is a measurement rather than 
 
 ## Transcripts (2026-12-05)
 No session after the 2026-09-29 census returns to this issue. The user reported on 2026-12-05 that CTR showed no
-widening when played ("[quote removed]"
-, issue 0047). Stays open.
+widening when played (CTR, C-12 and Toy Story 2 showed no widening or interpolation when last played, issue 0047). Stays open.

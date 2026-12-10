@@ -29,6 +29,6 @@ the wide redraw reuses. On the Crash Cove replay the margins fill at fields 5,70
 
 ## Transcripts (2026-12-05)
 The transcripts show the filing with the withdrawn `ViewFrustumOwner` (`a44fd44` on main, reported as `e831fc0` before a history rewrite, 2026-10-29) and no later agent claim
-that the host-side margin list was built. The user reported on 2026-12-05 that CTR showed no widening when played ("[quote removed]"
-, issue 0047).
+that the host-side margin list was built. The user reported on 2026-12-05 that CTR showed no widening when played
+(CTR, C-12 and Toy Story 2 had no widening or interpolation when last played; issue 0047).
 Stays open.
