@@ -1,0 +1,42 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "CTR: Crash Team Racing Revamped",
+  "repo": "SomeoneIsWorking/psx-crash-team-racing",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your CTR: Crash Team Racing disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of CTR: Crash Team Racing.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "CTR__Crash_Team_Racing_Revamped.exe",
+      "CTR__Crash_Team_Racing_Revamped.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_CTR_DISC": "{input:game}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/ctr/card.mcr",
+    "{data}/ctr/*.sav",
+    "{data}/ctr_port/settings.ini",
+    "{data}/CTR__Crash_Team_Racing_Revamped/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
