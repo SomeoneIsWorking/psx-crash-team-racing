@@ -17,8 +17,8 @@ A disc image of the game. No game files come with the download.
 |---|---|---|
 | CTR: Crash Team Racing | USA | `SCUS_944.26` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. Both `.chd` and
+`.bin`/`.cue` images work.
 
 ## Play
 
@@ -28,7 +28,7 @@ Other regions and revisions are refused. The current release reads `.chd` images
    |---|---|
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
-   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+   | macOS 13.3 or later | `-macos-arm64.zip` for Apple silicon, `-macos-x86_64.zip` for Intel: unpack it and open the app; macOS asks you to allow it the first time |
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -46,7 +46,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.2.1, the current release:
+In v0.3.0, the current release:
 
 - **Only a small part has been played.** Single-player Arcade races load and can be driven, and Adventure mode reaches
   its first hub. No championship or adventure has been finished in this port yet.
