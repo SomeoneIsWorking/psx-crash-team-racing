@@ -1,64 +1,72 @@
-# Crash Team Racing
+# CTR: Crash Team Racing Revamped
 
-Native PC port of the North American Crash Team Racing release, built on
-[psxport](https://github.com/SomeoneIsWorking/psxport). The target product combines title-owned
-native subsystems with psxport's per-`Core` interpreter (`GuestExecutor`) for every retail instruction
-that remains guest owned.
+Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 
-## Current evidence
+## What the port adds
 
-- The USA disc and `SCUS_944.26` executable are reproducibly identified and provisioned. Exact
-  hashes and PS-X EXE fields are tabulated in `titles/ctr/README.md`; what is reverse-engineered, and
-  how far, is tracked per step in `external/ctr-decomp/docs/re-frontier.md`.
-- Existing evidence reaches resident main, state-3 frame ownership, asynchronous CD/DMA service,
-  runtime-loaded `BIGFILE.BIG` overlays, the first presentation boundary, and CTR's alternate-link
-  GTE library chain.
-- The current live frontier is issue 0023: a render-list pair at `0x8010B2D4` is already corrupt
-  before `lw v1,0x74(a2)` at `0x8006AB00` faults. This is the boundary the new executor must
-  reproduce, not a reason to patch the GTE consumer.
-- Static RE grounds projection publication at `0x80042910` and a lens-flare producer at
-  `[0x80024C4C,0x80025138)`. This is source-boundary evidence, not native rendering.
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched.
+- **60 fps.** The original runs at 30; the frames in between are drawn from the game's own movement.
+- **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **No waiting for the disc.** The game's own loading waits are cut short.
 
-These measurements came from the removed generated-source route and remain evidence only. They do
-not make that route the product or prove representative gameplay.
+## What you need
 
-## Product and migration contract
+A disc image of the game. No game files come with the download.
 
-The target `run.sh` path provisions and validates the user-supplied disc, builds the native/interpreter
-product, and launches it without offline guest-code emission. No product option selects an engine,
-and there is no recompiler or fallback tier; a separately built reference target may serve as a
-diagnostic oracle.
+| Game | Version | Disc |
+|---|---|---|
+| CTR: Crash Team Racing | USA | `SCUS_944.26` |
 
-The launcher now targets the native/interpreter composition. The translator, corpus, static dispatcher,
-seed inputs, generated-symbol tests, and exception-based `FrameCompleted` control flow were removed
-before integration. Follow `docs/migration.md`: finish the per-`Core` executor, reproduce issue 0023's
-frontier with nonzero executed guest blocks in the executor ledger, then continue to representative
-interactive gameplay.
+Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
+`.bin`/`.cue`.
 
-Media resolution remains explicit argument, CTR/generic environment or `.env`, then one
-unambiguous repository-root CHD. Incorrect or conflicting inputs refuse without replacing a valid
-selection. Game media, extracted executable and overlays, traces, and runtime caches remain
-untracked.
+## Play
 
-## Native enhancements
+1. Download the file for your system from the [latest release](https://github.com/SomeoneIsWorking/psx-crash-team-racing/releases/latest):
 
-Native rendering starts from game-owned camera, transform, material, primitive, ordering/depth, and
-presentation state before GTE/OT/GP0 submission. Widescreen widens owned projection and viewport
-without stretching the final image. Interpolation retains authoritative previous/current simulation
-transforms and decorates presentation only. These modes remain off during faithful oracle
-comparison.
+   | System | File |
+   |---|---|
+   | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
+   | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
 
-See `docs/project-state.md` for factual coverage, `docs/project-goals.md` for completion conditions,
-`docs/codemap.md` for ownership, and `external/ctr-decomp/docs/re-frontier.md` for reverse-engineering status.
+2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
-## Building
+   It needs a graphics card with Vulkan support.
 
-There are no unit tests or gates. Build with `CC=clang CXX=clang++ uv run --frozen python
-external/psxport/tools/port/consumer_build.py --build build/agent --target ctr_port`.
-`external/psxport` is the workspace's live framework checkout.
+Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+above; F11 switches full screen.
 
-Hosted Linux x86-64 runs this same command without game files. The Windows, Apple Silicon, and
-Android execution/packaging gaps are recorded in `docs/project-state.md`; the current CI run does
-not qualify those hosts or prove real-title gameplay.
+| PlayStation button | Key |
+|---|---|
+| D-pad | Arrow keys or W A S D |
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| L1, R1, L2, R2 | Q, E, 1, 3 |
+| Start, Select | Enter, Right Shift or Tab |
+
+## Known problems
+
+In v0.2.1, the current release:
+
+- **Only a small part has been played.** Single-player Arcade races load and can be driven, and Adventure mode reaches
+  its first hub. No championship or adventure has been finished in this port yet.
+- **A second controller probably does not work yet**, so expect single player only.
+- In widescreen, some scenery at the left and right edges is missing.
+- There is no autosave yet; the game saves to its own memory card as the original does.
+- The macOS version has not been tried on a real Mac by us.
+
+Press B in the game to save a report of what went wrong, or [open an
+issue](https://github.com/SomeoneIsWorking/psx-crash-team-racing/issues).
+
+## For developers
+
+The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
+says how to build it, how it works and where everything is.
+
+## Legal
+
+The code's licence is in [LICENSE](LICENSE).
+
+This is a fan project, not affiliated with or endorsed by the owners of the game, who hold all rights to it.
 
 Built with AI assistance (Claude and other LLMs).
