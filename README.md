@@ -53,7 +53,7 @@ In v0.2.1, the current release:
 - **A second controller probably does not work yet**, so expect single player only.
 - In widescreen, some scenery at the left and right edges is missing.
 - There is no autosave yet; the game saves to its own memory card as the original does.
-- The macOS version has not been tried on a real Mac by us.
+- The macOS version has not been tried on a real Mac.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-crash-team-racing/issues).
