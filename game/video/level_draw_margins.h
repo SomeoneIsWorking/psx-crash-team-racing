@@ -11,6 +11,8 @@ namespace ctr {
 class LevelDrawMargins final {
 public:
   void draw(Core &core) const;
+  // DrawSky_Full, whose triangles meet the same window, drawn the same way.
+  void drawSky(Core &core) const;
 };
 
 } // namespace ctr

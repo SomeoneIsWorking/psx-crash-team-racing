@@ -53,7 +53,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 15> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 16> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -65,6 +65,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kRaceFlagDraw, "race flag draw owner", onRaceFlagDraw},
       {native::kDmaCallback, "DMA callback registration owner", onDmaCallbackRegistration},
       {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
+      {native::kSkyDraw, "sky draw margin owner", onSkyDraw},
       {native::kCutsceneUseOpcode, "crate logo skip", CrateLogoSkip::useOpcode, native::kCutsceneImage},
       {native::kRequestLevelLoad, "level load request owner", LoadRemoval::onRequestLevelLoad},
       {native::kHubSwapNow, "hub swap owner", LoadRemoval::onHubSwapNow},
@@ -323,6 +324,10 @@ void FrameDriver::onRaceFlagDraw(Core *core) {
 
 void FrameDriver::onLevelDraw1P(Core *core) {
   core->game->frameDriverAs<FrameDriver>().levelDraw_.draw(*core);
+}
+
+void FrameDriver::onSkyDraw(Core *core) {
+  core->game->frameDriverAs<FrameDriver>().levelDraw_.drawSky(*core);
 }
 
 void FrameDriver::publishMeasuredProjection(Core &core) {

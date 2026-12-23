@@ -150,6 +150,10 @@ inline constexpr uint32_t kLevelDraw1P = 0x800A0CBCu;
 inline constexpr std::string_view kLevelDraw1PImage = "BF0226";
 inline constexpr uint32_t kViewArgumentRegister = 5u;
 inline constexpr uint32_t kPrimMemArgumentRegister = 7u;
+// DrawSky_Full(skybox, view, primitive memory): the four eighths of the sky round the camera's heading. The same packed
+// window rejects its triangles; OFX is the one the frame published.
+inline constexpr uint32_t kSkyDraw = 0x80069BB0u;
+inline constexpr uint32_t kSkyPrimMemArgumentRegister = 6u;
 // PrimMem: the allocation cursor; packets lie end to end below it.
 inline constexpr uint32_t kPrimMemCursorOffset = 0xCu;
 inline constexpr uint32_t kPrimMemGuardEndOffset = 0x10u;

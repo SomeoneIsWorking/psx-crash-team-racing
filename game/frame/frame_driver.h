@@ -64,6 +64,7 @@ private:
   static void onProjectionProducer(Core *core);
   static void onRaceFlagDraw(Core *core);
   static void onLevelDraw1P(Core *core);
+  static void onSkyDraw(Core *core);
   static void onDmaCallbackRegistration(Core *core);
 
   // `dispatchField` is the only place a budget exit may be resumed as the same field; with `stop` it also ends where
