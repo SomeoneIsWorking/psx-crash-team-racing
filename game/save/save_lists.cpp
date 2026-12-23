@@ -45,6 +45,12 @@ bool cardAnswered(Core &core) {
   return message == native::kCardMessageNone || message == native::kCardMessageNoFile;
 }
 
+// The saves could not be read, after which the game keeps an empty save file in memory (RefreshCard_Unknown2).
+bool cardFailed(Core &core) {
+  const uint32_t message = half(core, native::kCardMessage);
+  return message <= native::kCardMessageUnreadable || message == native::kCardMessageError;
+}
+
 } // namespace
 
 std::span<const FieldOverrideBinding> SaveLists::bindings() {
@@ -93,7 +99,8 @@ void SaveLists::runList(Core &core, uint32_t menu) {
       core.mem_w16(native::kSaveListCompletedFrames, static_cast<uint16_t>(kCompletedFrames));
     }
   };
-  if (!isLoadList(core) || !fileInMemory(core) || !cardAnswered(core)) {
+  const bool failed = cardFailed(core);
+  if (!isLoadList(core) || !fileInMemory(core) || (!failed && !cardAnswered(core))) {
     run();
     return;
   }
@@ -104,6 +111,11 @@ void SaveLists::runList(Core &core, uint32_t menu) {
       kept_ = autosaves(core);
     }
     core.mem_w16(row, 0u);
+  }
+  // Damaged saves leave the autosaves to load; with none, the game's own message.
+  if (failed && kept_.empty()) {
+    run();
+    return;
   }
   list_ = allSaves(core, kept_);
 

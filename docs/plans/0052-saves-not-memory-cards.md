@@ -62,7 +62,7 @@ the ghost save list were opened by calling the game's own `RECTMENU_Show`, not b
 | Time Trial | LOAD GHOST with none, SAVE GHOST |
 | Round trip | an autosave with two trophies, the game closed and started, CONTINUE: the hub with two trophies |
 | Earlier player's save | listed without a time, and loads |
-| A damaged save | no CONTINUE; LOAD says ERROR: SAVING OR LOADING DID NOT WORK. With autosaves there, CONTINUE is the way in; LOAD still shows the error |
+| A damaged save | no CONTINUE; LOAD says ERROR: SAVING OR LOADING DID NOT WORK. With autosaves there, CONTINUE is offered and LOAD lists them |
 | The messages a card file cannot cause (not opened, not read, no room, deleting) | drawn by the game from the changed words, put on screen through its message table |
 
 Not seen: saving a real ghost or a high score, the cup question, a full card.

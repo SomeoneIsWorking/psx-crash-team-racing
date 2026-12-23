@@ -380,6 +380,8 @@ inline constexpr uint32_t kTappedUp = 1u;
 inline constexpr uint32_t kTappedDown = 2u;
 // RefreshCard: the message the card's state asks for, and its two starters.
 inline constexpr uint32_t kCardMessage = 0x8008D47Au;
+inline constexpr uint32_t kCardMessageUnreadable = 1u; // and 0, no card
+inline constexpr uint32_t kCardMessageError = 7u;
 inline constexpr uint32_t kCardMessageNone = 8u;
 inline constexpr uint32_t kCardMessageNoFile = 9u;
 inline constexpr uint32_t kCardStartAction = 0x80047198u;
