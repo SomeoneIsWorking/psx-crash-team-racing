@@ -312,4 +312,110 @@ inline constexpr uint32_t kXaPauseAtEnd = 0x8001D06Cu;
 inline constexpr uint32_t kFirstBootFlag = 0x8008D0BCu;
 inline constexpr int32_t kLoadFinishedStage = -2;
 
+// The language file's string table: a pointer per id, the strings end to end in id order within a run.
+inline constexpr uint32_t kLanguageStringsPointer = 0x8008D878u;
+// Retail's FORMATTING..., which a card file never shows; it holds the main menu's CONTINUE.
+inline constexpr uint32_t kStringContinue = 0xE1u;
+inline constexpr uint32_t kStringAdventure = 0x4Cu;
+inline constexpr uint32_t kStringFirstHubName = 0x80u;
+// messageScreens[screen]: the first string of a card message (0xFFFF none), and in the high half whether it is a block.
+inline constexpr uint32_t kCardMessageScreens = 0x80085B04u;
+
+// The save file in memory (MemcardProfile, 0x1600 bytes): the version word, four adventures of 0x50 bytes at +4, then
+// the game's own progress and options (GameSave) at +0x144.
+inline constexpr uint32_t kSaveFilePointer = 0x8008D474u;
+inline constexpr uint32_t kSaveFileVersion = 0x1600FFEEu;
+inline constexpr uint32_t kSaveFileBytes = 0x1600u;
+inline constexpr uint32_t kSaveFileAdventures = 4u;
+inline constexpr uint32_t kSaveFileGame = 0x144u;
+inline constexpr uint32_t kSaveFilePlaces = 4u;
+// GameSave: the unlock words at +4 and, in each of the 18 tracks from +0xC, the ghosts beaten at +0x120.
+inline constexpr uint32_t kGameSave = 0x8008E6E8u;
+inline constexpr uint32_t kGameSaveBytes = 0x14BCu;
+inline constexpr uint32_t kGameSaveUnlocks = 4u;
+inline constexpr uint32_t kGameSaveUnlockWords = 2u;
+inline constexpr uint32_t kGameSaveTracks = 0xCu;
+inline constexpr uint32_t kGameSaveTrackBytes = 0x124u;
+inline constexpr uint32_t kGameSaveTrackCount = 18u;
+inline constexpr uint32_t kGameSaveTrackGhosts = 0x120u;
+// An adventure (AdvProgress): six reward words, the player's name, the character (-1 none), the hub it was saved in,
+// and three bytes at the end that no retail code reads.
+inline constexpr uint32_t kAdventureBytes = 0x50u;
+inline constexpr uint32_t kAdventureNameOffset = 0x18u;
+inline constexpr uint32_t kAdventureCharacterOffset = 0x2Au;
+inline constexpr uint32_t kAdventureHubOffset = 0x2Eu;
+inline constexpr uint32_t kAdventureUnusedOffset = 0x4Du;
+inline constexpr uint32_t kAdventureUnusedBytes = 3u;
+inline constexpr uint32_t kFirstAdventureHub = 0x1Au;
+inline constexpr uint32_t kNameBytes = 0x11u;
+// Reward words 0..2 and word 3 below this bit are prizes; the bits from here on are the hints already heard.
+inline constexpr uint32_t kAdventurePrizeWords = 4u;
+inline constexpr uint32_t kAdventureFirstHintBit = 0x400000u;
+
+// SelectProfile, the save and ghost lists. ToggleMode(mode) opens one: the low nibble is the action, the high one the
+// screen; AllProfiles_MenuProc(menu) runs and draws it; InputLogic(menu, rows, flags) returns 1 when a row was taken.
+inline constexpr uint32_t kSaveListOpen = 0x80048E2Cu;
+inline constexpr uint32_t kSaveListRun = 0x800490C4u;
+inline constexpr uint32_t kSaveListInput = 0x80048F0Cu;
+inline constexpr uint32_t kSaveListClose = 0x80048EDCu;
+// DrawAdvProfile(adventure, x, y, highlighted, row, style).
+inline constexpr uint32_t kSaveListDrawGame = 0x80047FF8u;
+inline constexpr uint32_t kSaveListAction = 0x8008D978u;
+inline constexpr uint32_t kSaveActionLoad = 0u;
+inline constexpr uint32_t kSaveActionSave = 1u;
+inline constexpr uint32_t kSaveListScreen = 0x8008D8F8u;
+inline constexpr uint32_t kSaveScreenNewAdventure = 0u;
+inline constexpr uint32_t kSaveScreenLoadAdventure = 0x10u;
+inline constexpr uint32_t kSaveScreenHub = 0x20u;
+inline constexpr uint32_t kSaveListBusy = 0x8008D8FAu;
+inline constexpr uint32_t kSaveListLeaving = 0x8008D8FCu;
+inline constexpr uint32_t kSaveListLoaded = 0x8008D8FEu;
+inline constexpr uint32_t kSaveListOverwriteQuestion = 0x8008D900u;
+inline constexpr uint32_t kSaveListCompletedFrames = 0x8008D904u;
+// The row the list opens on, and the place of the adventure being played (-1 none).
+inline constexpr uint32_t kSaveListLastRow = 0x8008D73Cu;
+inline constexpr uint32_t kAdventurePlace = 0x8008D96Cu;
+inline constexpr uint32_t kButtonsTapped = 0x8009A990u;
+inline constexpr uint32_t kTappedUp = 1u;
+inline constexpr uint32_t kTappedDown = 2u;
+// RefreshCard: the message the card's state asks for, and its two starters.
+inline constexpr uint32_t kCardMessage = 0x8008D47Au;
+inline constexpr uint32_t kCardMessageNone = 8u;
+inline constexpr uint32_t kCardMessageNoFile = 9u;
+inline constexpr uint32_t kCardStartAction = 0x80047198u;
+inline constexpr uint32_t kCardStopAction = 0x800471ACu;
+inline constexpr uint32_t kCardActionSave = 3u;
+
+// RECTMENU: a menu of rows (6 bytes each: string id, then the rows up, down, left and right lead to; -1 ends them).
+inline constexpr uint32_t kMenuStateOffset = 0x8u;
+inline constexpr uint32_t kMenuRowsOffset = 0xCu;
+inline constexpr uint32_t kMenuRowSelectedOffset = 0x1Au;
+inline constexpr uint32_t kMenuCallReasonOffset = 0x1Eu;
+inline constexpr uint32_t kMenuCallTaken = 0u;
+inline constexpr uint32_t kMenuDrawsNext = 0x10u;
+inline constexpr uint32_t kMenuDesired = 0x8008D924u;
+inline constexpr uint32_t kMenuClearInput = 0x80046404u;
+inline constexpr uint32_t kMenuSaveList = 0x80085B88u;
+// The menu that loads the tracker's level, from its getter.
+inline constexpr uint32_t kGetQueueLoadMenu = 0x80043C04u;
+inline constexpr uint32_t kPlaySound = 0x80028468u;
+inline constexpr uint32_t kCharacterIds = 0x80086E84u;
+inline constexpr uint32_t kTrackerNextLevelOffset = 0x1EB0u;
+inline constexpr uint32_t kTrackerPreviousNameOffset = 0x1D54u;
+inline constexpr uint32_t kTrackerCurrentNameOffset = 0x1D65u;
+
+// Overlay 230, the front end: the main menu's two row tables (the second with the scrapbook), its menu, its procedure
+// and the title's state machine, which opens what the menu asked for once the title has moved out.
+inline constexpr std::string_view kFrontEndImage = "BF0230";
+inline constexpr uint32_t kMainMenuRows = 0x800B44E4u;
+inline constexpr uint32_t kMainMenuRowsWithScrapbook = 0x800B4510u;
+inline constexpr uint32_t kMainMenu = 0x800B4540u;
+inline constexpr uint32_t kMainMenuProc = 0x800ACFF4u;
+inline constexpr uint32_t kTitleUpdate = 0x800ABCACu;
+inline constexpr uint32_t kTitleRoute = 0x800B59E0u;
+inline constexpr uint32_t kTitleRouteLoadAdventure = 1u;
+inline constexpr uint32_t kTitleState = 0x800B5A1Cu;
+inline constexpr uint32_t kTitleStateInMenu = 1u;
+inline constexpr uint32_t kTitleStateLeaving = 2u;
+
 } // namespace ctr::native

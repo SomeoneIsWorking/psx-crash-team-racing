@@ -3,6 +3,9 @@
 #include "disc/async_disc_owner.h"
 #include "frame/draw_replay.h"
 #include "game_runtime.h"
+#include "save/adventure_autosave.h"
+#include "save/save_lists.h"
+#include "save/title_continue.h"
 #include "video/scene_cut.h"
 
 class Core;
@@ -18,6 +21,10 @@ public:
   DiscReadOwner discRead;
   // The 60 fps in-betweens, sampled at each RenderFrame entry.
   DrawReplay drawReplay;
+  // Saves: the hub autosave, the save lists and the main menu's CONTINUE.
+  save::AdventureAutosave autosave;
+  save::SaveLists saveLists;
+  save::TitleContinue titleContinue;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

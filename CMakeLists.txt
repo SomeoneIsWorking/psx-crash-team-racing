@@ -65,6 +65,12 @@ add_library(
   game/frame/vsync_bridge.cpp
   game/runtime/runtime.cpp
   game/runtime/session.cpp
+  game/save/adventure_autosave.cpp
+  game/save/guest_menu.cpp
+  game/save/save_lists.cpp
+  game/save/save_words.cpp
+  game/save/saved_games.cpp
+  game/save/title_continue.cpp
   game/video/hud_anchor.cpp
   game/video/level_draw_margins.cpp
   game/video/presentation_owner.cpp

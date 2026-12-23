@@ -41,6 +41,7 @@ void Runtime::registerOverrides(Game &game) {
   libgte_.bind(game);
   libcd_.bind(game);
   bindPlatformLeaves(game);
+  game.cardAutosave.setHostOnly(true);
 }
 
 std::unique_ptr<psx::game::TitleSessionState> Runtime::createSession(Game &) {

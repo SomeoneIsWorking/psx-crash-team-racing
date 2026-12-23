@@ -12,6 +12,7 @@
 #include "game.h"
 #include "load/load_removal.h"
 #include "runtime/session.h"
+#include "save/save_words.h"
 #include "title/native_ownership.h"
 
 #include <array>
@@ -77,6 +78,8 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   const FieldOverrideScope overrides(
       core, std::span(fieldOverrides).first(fieldOverrides.size() - (firstBootLoad ? 1u : 0u)));
   const FieldOverrideScope hudOverrides(core, HudAnchor::bindings());
+  const FieldOverrideScope saveListOverrides(core, save::SaveLists::bindings());
+  const FieldOverrideScope continueOverrides(core, save::TitleContinue::bindings());
   field_.beginField();
 
   core.game->timing.logicFrame = frame;
@@ -107,6 +110,8 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       lucent::info("ctr-warp", "applied at displayed field {}", field_.completedFields());
     }
     LoadRemoval::onFieldStart(core);
+    save::rewordCardMessages(core);
+    session(core).autosave.onFieldStart(core);
     execution = dispatchField(core, native::kFrameLoopResume, native::kFrameOwner);
     if (execution->reason == psx::cpu::ExecutionExitReason::GuestReturn) {
       session(core).drawReplay.frame().beforeDraw(core);
