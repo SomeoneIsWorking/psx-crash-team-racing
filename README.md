@@ -2,12 +2,17 @@
 
 Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 
+![Crash and Cortex race through Coco Park](docs/media/coco-park.jpg)
+
 ## What the port adds
 
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched.
 - **60 fps.** The original runs at 30; the frames in between are drawn from the game's own movement.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **No waiting for the disc.** The game's own loading waits are cut short.
+- **Autosave and Continue.** Adventure mode saves by itself each time you come back to the open world, and Continue at
+  the top of the menu picks up from there. The saves you make yourself are kept separately.
+- **One list of saves.** Every save and autosave with its place and time. Nothing asks about a memory card.
 
 ## What you need
 
@@ -44,15 +49,22 @@ above; F11 switches full screen.
 | L1, R1, L2, R2 | Q, E, 1, 3 |
 | Start, Select | Enter, Right Shift or Tab |
 
+## Screenshots
+
+Pictures in widescreen with the resolution raised.
+
+| Hot Air Skyway | Tiger Temple | Dragon Mines |
+|---|---|---|
+| ![Crash and Coco side by side under a purple airship](docs/media/hot-air-skyway.jpg) | ![Crash chases Cortex past item crates in the rain](docs/media/tiger-temple.jpg) | ![Four karts on the way down into the mine](docs/media/dragon-mines.jpg) |
+
 ## Known problems
 
-In v0.3.0, the current release:
-
-- **Only a small part has been played.** Single-player Arcade races load and can be driven, and Adventure mode reaches
-  its first hub. No championship or adventure has been finished in this port yet.
+- **Only a small part has been played.** Single-player Arcade races and Time Trial load and can be driven, and
+  Adventure mode reaches its first area. No championship or adventure has been finished in this port yet.
 - **A second controller probably does not work yet**, so expect single player only.
-- In widescreen, some scenery at the left and right edges is missing.
-- There is no autosave yet; the game saves to its own memory card as the original does.
+- In widescreen, some scenery at the left and right edges is missing when a wall is close, the sky has plain blocks of
+  colour at the edges on Papu's Pyramid and Cortex Castle, and the brown tint of the pause screen covers only the
+  middle. Setting the picture to 4:3 avoids it.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
