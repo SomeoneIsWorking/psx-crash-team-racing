@@ -21,6 +21,7 @@ constexpr psx::host::TitleIdentity kTitleIdentity{
     .stackOffset = identity::kStackOffset,
     .discEnvVar = "PSXPORT_CTR_DISC",
     .discExecutablePath = identity::kDiscExecutablePath,
+    .discCrc32 = "9A742438",
 };
 
 } // namespace

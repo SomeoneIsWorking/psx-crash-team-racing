@@ -13,12 +13,12 @@ Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 
 A disc image of the game. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| CTR: Crash Team Racing | USA | `SCUS_944.26` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| CTR: Crash Team Racing | USA | `SCUS_944.26` | `9A742438` |
 
-Other regions and revisions are refused. Both `.chd` and
-`.bin`/`.cue` images work.
+Other regions and revisions are refused. The image can be a `.chd` or a `.bin`/`.cue`. The CRC32 is that of the disc's
+raw data track, the `.bin` file; a `.chd` file has a different one.
 
 ## Play
 
