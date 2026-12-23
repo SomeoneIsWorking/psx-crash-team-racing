@@ -8,6 +8,7 @@
 #include "gp0_primitive_decode.h"
 #include "gte_registers.h"
 #include "title/native_ownership.h"
+#include "video/trig_table.h"
 
 #include <array>
 #include <cstddef>
@@ -48,19 +49,6 @@ constexpr uint32_t kScreenDistance = 256u;
 constexpr uint8_t kPolyWords = 8u;
 constexpr uint8_t kPolyG4 = 0x38u;
 constexpr uint32_t kOtAddressMask = 0x00FFFFFFu;
-
-// The trig table packs two 16-bit quarter-wave samples per word.
-int32_t sine(const EmitMemory &mem, uint32_t angle) {
-  uint32_t word = mem.mem_r32(native::kTrigTable + (angle & 0x3FFu) * 4u);
-  if ((angle & 0x400u) == 0u) {
-    word <<= 16;
-  }
-  int32_t value = static_cast<int32_t>(word) >> 16;
-  if ((angle & 0x800u) != 0u) {
-    value = -value;
-  }
-  return value;
-}
 
 struct Wave {
   uint32_t angle1 = 0;

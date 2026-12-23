@@ -46,7 +46,6 @@ constexpr std::array kElements{
     Element{.address = native::kUiDrawNumWumpa, .name = "HUD UI_DrawNumWumpa", .group = HudAnchor::Group::Wumpa},
     Element{.address = native::kUiDrawNumTimebox, .name = "HUD UI_DrawNumTimebox"},
     Element{.address = native::kUiDrawNumRelic, .name = "HUD UI_DrawNumRelic", .group = HudAnchor::Group::Relic},
-    Element{.address = native::kUiDrawNumKey, .name = "HUD UI_DrawNumKey", .group = HudAnchor::Group::Key},
     Element{.address = native::kUiDrawNumTrophy, .name = "HUD UI_DrawNumTrophy", .group = HudAnchor::Group::Trophy},
     Element{.address = native::kUiDrawSpeedNeedle, .name = "HUD UI_DrawSpeedNeedle"},
     Element{.address = native::kUiDrawSpeedBg, .name = "HUD UI_DrawSpeedBG"},
@@ -67,7 +66,6 @@ constexpr std::array<GroupInstance, static_cast<std::size_t>(HudAnchor::Group::C
     {.driverOffset = native::kDriverRankDigitOffset},
     {.driverOffset = native::kDriverWumpaFruitOffset},
     {.rewardModel = native::kModelRelic},
-    {.rewardModel = native::kModelKey},
     {.rewardModel = native::kModelTrophy},
 }};
 

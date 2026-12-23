@@ -6,7 +6,7 @@ symptom: the top counter row sits inside the 4:3 columns while the hub map besid
 state_items: [S006]
 tags: widescreen, hud, adventure
 created: 2026-12-05
-updated: 2026-12-09
+updated: 2026-12-23
 ---
 
 # At 16:9 the adventure hub's relic, key and trophy counters keep their 4:3 places
@@ -35,3 +35,9 @@ Race replay, `warp 19` (adventure hub 0x1A) armed at race frame 400, present at 
 and trophy counts with their icons move right by the margin (`scratch/ctr49/top_before_after_169.png`, before above,
 after below); two 16:9 runs of the new build are identical, and its 4:3 presents are byte-identical to the build
 before across two runs of each (`scratch/ctr49/top_43_after.png`).
+
+## 2026-12-23: the key counter stays in the centre
+At 4:3 the key spans the centre column and its number stands right of it (the pair covers about 47-59 % of the width),
+so the number alone counted as a right-hand element and took the key with it. psxport plan 0270 keeps an element across
+the centre in the centre, so `HudAnchor` no longer moves the key and its number. Seen at 16:9: relic at the left edge,
+key in the centre, trophy at the right edge; 4:3 looks the same as before.

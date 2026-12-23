@@ -143,6 +143,9 @@ inline constexpr uint32_t kViewScreenDistanceOffset = 0x18u;
 inline constexpr uint32_t kViewRectWidthOffset = 0x20u;
 inline constexpr uint32_t kViewRectHeightOffset = 0x22u;
 inline constexpr uint32_t kViewRectXOffset = 0x1Cu;
+// Its rotation: pitch, 0x800 level, and roll.
+inline constexpr uint32_t kViewPitchOffset = 0x6u;
+inline constexpr uint32_t kViewRollOffset = 0xAu;
 
 // DrawLevelOvr1P, overlay 226's 1P level renderer: OFX and its packed clip window both come from the view's rect
 // (w, h); a polygon wholly left of column 0 or at or right of column w is rejected. a1 = view, a3 = primitive memory.
@@ -154,6 +157,17 @@ inline constexpr uint32_t kPrimMemArgumentRegister = 7u;
 // window rejects its triangles; OFX is the one the frame published.
 inline constexpr uint32_t kSkyDraw = 0x80069BB0u;
 inline constexpr uint32_t kSkyPrimMemArgumentRegister = 6u;
+// CAM_SkyboxGlow(bands, view, primitive memory, bucket): the level's three gradient bands (level +0x48) from column 0
+// to the view's width. A band holds the rows over the horizon it runs from and to (s16) and the colour of each (RGB).
+inline constexpr uint32_t kSkyGlowDraw = 0x800175CCu;
+inline constexpr uint32_t kSkyGlowBandCount = 3u;
+inline constexpr uint32_t kSkyGlowBandBytes = 0xCu;
+inline constexpr uint32_t kSkyGlowToOffset = 2u;
+inline constexpr uint32_t kSkyGlowFromColourOffset = 4u;
+inline constexpr uint32_t kSkyGlowToColourOffset = 8u;
+// The level being drawn; its colour above the first band, RGB with the enable in the top byte.
+inline constexpr uint32_t kTrackerLevelPointerOffset = 0x160u;
+inline constexpr uint32_t kLevelGlowClearColourOffset = 0x168u;
 // PrimMem: the allocation cursor; packets lie end to end below it.
 inline constexpr uint32_t kPrimMemCursorOffset = 0xCu;
 inline constexpr uint32_t kPrimMemGuardEndOffset = 0x10u;
@@ -216,7 +230,6 @@ inline constexpr uint32_t kUiDrawNumWumpa = 0x80050C20u;
 inline constexpr uint32_t kUiDrawNumTimebox = 0x80050E6Cu;
 // UI_RenderFrame_AdvHub's counters, each beside its HUD instance.
 inline constexpr uint32_t kUiDrawNumRelic = 0x80050F18u;
-inline constexpr uint32_t kUiDrawNumKey = 0x80050FC4u;
 inline constexpr uint32_t kUiDrawNumTrophy = 0x80051070u;
 inline constexpr uint32_t kUiDrawSpeedNeedle = 0x800511C0u;
 inline constexpr uint32_t kUiDrawSpeedBg = 0x800516ACu;
@@ -241,7 +254,6 @@ inline constexpr uint32_t kUiThTickReward = 0x8004C850u;
 inline constexpr uint32_t kTrackerModelsOffset = 0x2160u;
 inline constexpr uint32_t kModelRelic = 0x61u;
 inline constexpr uint32_t kModelTrophy = 0x62u;
-inline constexpr uint32_t kModelKey = 0x63u;
 inline constexpr uint32_t kInstanceModelOffset = 0x18u;
 inline constexpr uint32_t kInstanceThreadOffset = 0x6Cu;
 inline constexpr uint32_t kThreadTickOffset = 0x2Cu;

@@ -32,3 +32,7 @@ The transcripts show the filing with the withdrawn `ViewFrustumOwner` (`a44fd44`
 that the host-side margin list was built. The user reported on 2026-12-05 that CTR showed no widening when played
 (CTR, C-12 and Toy Story 2 had no widening or interpolation when last played; issue 0047).
 Stays open.
+
+## 2026-12-23
+Cortex Castle (`warp 10`), the first corner about three seconds into the race: a piece of the castle wall is missing
+in the right margin and the sky shows through it as a plain pink patch.

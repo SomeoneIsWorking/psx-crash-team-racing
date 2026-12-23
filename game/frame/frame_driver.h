@@ -17,6 +17,7 @@
 #include "video/presentation_owner.h"
 #include "video/projection_owner.h"
 #include "video/race_flag_draw.h"
+#include "video/sky_glow_margins.h"
 #include "video/widescreen_owner.h"
 
 #include <cstdint>
@@ -65,6 +66,7 @@ private:
   static void onRaceFlagDraw(Core *core);
   static void onLevelDraw1P(Core *core);
   static void onSkyDraw(Core *core);
+  static void onSkyGlowDraw(Core *core);
   static void onDmaCallbackRegistration(Core *core);
 
   // `dispatchField` is the only place a budget exit may be resumed as the same field; with `stop` it also ends where
@@ -88,6 +90,7 @@ private:
   ProjectionOwner projection_;
   RaceFlagDraw raceFlag_;
   LevelDrawMargins levelDraw_;
+  SkyGlowMargins skyGlow_;
   HudAnchor hud_;
   WidescreenOwner widescreen_;
   PresentationOwner presentation_;
