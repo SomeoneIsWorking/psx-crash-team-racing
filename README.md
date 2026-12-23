@@ -64,9 +64,9 @@ In v0.3.1, the current release:
 - **Only a small part has been played.** Single-player Arcade races and Time Trial load and can be driven, and
   Adventure mode reaches its first area. No championship or adventure has been finished in this port yet.
 - **A second controller probably does not work yet**, so expect single player only.
-- In widescreen, some scenery at the left and right edges is missing when a wall is close, the sky has plain blocks of
-  colour at the edges on Papu's Pyramid and Cortex Castle, and the brown tint of the pause screen covers only the
-  middle. Setting the picture to 4:3 avoids it.
+- In widescreen, some scenery at the left and right edges is missing when a wall is close, for example at the first
+  corner of Cortex Castle; the sky has plain blocks of colour at the edges on Papu's Pyramid; and the brown tint of the
+  pause screen covers only the middle. Setting the picture to 4:3 avoids it.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
