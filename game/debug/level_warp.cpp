@@ -14,6 +14,12 @@ bool isHub(uint32_t level) {
   return level >= native::kFirstHubLevel && level <= native::kLastHubLevel;
 }
 
+// Aku Aku or Uka Uka is up with a hint. The main loop calls the hint in the hub's overlay 232 until it is over, and a
+// race load puts overlay 231 there.
+bool hintActive(Core &core) {
+  return core.mem_r16(core.r[psx::cpu::kGp] + native::kMaskHintActiveGpOffset) != 0u;
+}
+
 uint32_t trackerOf(Core &core) {
   return core.mem_r32(core.r[28] + native::kGameStateGpOffset);
 }
@@ -33,13 +39,14 @@ void enterAdventure(Core &core, uint32_t tracker) {
     guest::callToReturn(core, native::kNewAdventureProfile, "GAMEPROG_NewProfile_InsideAdv");
   }
   core.mem_w32(mode1, core.mem_r32(mode1) | native::kGameModeAdventureArena);
+  core.mem_w32(mode2, core.mem_r32(mode2) | native::kGameMode2SpawnAtBoss);
 }
 
 } // namespace
 
 bool LevelWarp::legal(Core &core) {
   const SceneIdentity scene = SceneCut::read(core);
-  return scene.mainState == native::kMainStateRunning && !scene.loading &&
+  return scene.mainState == native::kMainStateRunning && !scene.loading && !hintActive(core) &&
          (scene.levelId <= native::kLastRaceTrackLevel || isHub(scene.levelId)) &&
          core.mem_r32(core.r[28] + native::kLoadRequestGpOffset) == native::kNoLoadRequest;
 }

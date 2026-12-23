@@ -109,6 +109,9 @@ inline constexpr uint32_t kMainStateRunning = 3u;
 inline constexpr uint32_t kRequestLevelLoad = 0x8003CFC0u;
 inline constexpr uint32_t kLoadRequestGpOffset = 0x18Cu;
 inline constexpr uint32_t kNoLoadRequest = 0xFFFFFFFFu;
+// Set by AH_MaskHint_Start, cleared when the hint is over. While it is set the main loop calls AH_MaskHint_Update
+// 0x800B4470, which is in the hub's overlay 232.
+inline constexpr uint32_t kMaskHintActiveGpOffset = 0x91Cu;
 // RaceFlag_DrawSelf 0x800444E8: the checkered loading flag, a 35-column grid of 10 RTPT rows per column, with its own
 // projection (OFX 256, OFY 120, H 256). Called once, from 0x80037830 in 0x80035E70.
 inline constexpr uint32_t kRaceFlagDraw = 0x800444E8u;
@@ -293,6 +296,9 @@ inline constexpr uint32_t kGameModeAdventureArena = 0x100000u;
 inline constexpr uint32_t kGameModeArcade = 0x400000u;
 inline constexpr uint32_t kGameModeAdventureCup = 0x10000000u;
 inline constexpr uint32_t kGameMode2CupAnyKind = 0x10u;
+// VehBirth_TeleportSelf starts the kart in front of the hub's boss garage and clears the bit; without it a kart that
+// comes from a track starts at that track's warp pad, and one the hub does not have leaves it off the map.
+inline constexpr uint32_t kGameMode2SpawnAtBoss = 0x1u;
 // Loading.OnBegin: bits LOAD_LevelFile's start adds to and removes from gameMode1 (a warp pad removes the arena bit).
 inline constexpr uint32_t kLoadingAddModeBits = 0x8008D100u;
 inline constexpr uint32_t kLoadingRemoveModeBits = 0x8008D104u;

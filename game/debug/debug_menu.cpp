@@ -61,7 +61,7 @@ DebugMenu::DebugMenu() {
           [](Core &core) {
             return core.game->frameDriverIf<FrameDriver>() != nullptr && LevelWarp::legal(core)
                        ? std::string()
-                       : "a warp is legal only during a race or in an adventure hub with no load pending";
+                       : "a warp is legal only during a race or in an adventure hub with no hint and no load pending";
           },
   });
 }
