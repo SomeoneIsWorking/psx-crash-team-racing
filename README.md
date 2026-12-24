@@ -71,6 +71,10 @@ In v0.3.4, the current release:
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-crash-team-racing/issues).
 
+## Thanks
+
+To Darkfirewolf12 on Quiver, for reporting the frame drops on a Steam Deck.
+
 ## For developers
 
 The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
