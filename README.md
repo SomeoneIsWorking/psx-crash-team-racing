@@ -41,8 +41,9 @@ raw data track, the `.bin` file; a `.chd` file has a different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller, the keyboard or a touch screen. Esc opens the port's own menu, with the picture settings and the
-options above; F11 switches full screen. Every key and button can be changed in that menu, under Controls.
+Play with a controller, the keyboard or a touch screen. OPTIONS, in the main menu and in the pause menu, opens the
+port's own menu, and so does Esc at any time. It holds the picture, sound and saves. F11 switches full screen. Every
+key and button can be changed in that menu, under Controls.
 
 | Action | Keyboard | Controller |
 |---|---|---|
@@ -61,6 +62,9 @@ options above; F11 switches full screen. Every key and button can be changed in 
 | Quick save, quick load | F5, F9 | None until you set one |
 | Confirm, Back | Enter, Backspace | A, X or Y |
 
+On a touch screen: a stick on the left; gas, which stays on after a tap, brake, hop, boost and item on the right. The
+buttons come at the first touch, stand clear of the gauges on a wide phone, and can be moved and resized in the menu.
+
 [docs/controls.md](docs/controls.md) says why they are where they are.
 
 ## Screenshots
@@ -73,13 +77,14 @@ Pictures in widescreen with the resolution raised.
 
 ## Known problems
 
-In v0.3.4, the current release:
+In v0.4.0, the current release:
 
 - **Only a small part has been played.** Single-player Arcade races and Time Trial load and can be driven, and
   Adventure mode reaches its first area. No championship or adventure has been finished in this port yet.
 - **A second controller probably does not work yet**, so expect single player only.
 - In widescreen, some scenery at the left and right edges is missing when a wall is close, for example at the first
   corner of Cortex Castle. Setting the picture to 4:3 avoids it.
+- The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an

@@ -18,10 +18,12 @@ using namespace psx::input;
 
 constexpr std::uint16_t kDrive = kButtonL3;
 
-// A prompt shows the first action of its button that has a key, so Confirm and Back carry the menu keys.
+// A prompt shows the first action of its button that has a key, so Confirm and Back carry the menu keys. The
+// d-pad's up and down have no row: they have no key, and Throw Item Ahead and Behind and the menus' keys are rows of
+// their own.
 constexpr std::array kLayout{
-    KeyBinding{"up", "Up, Throw Ahead (hold)", kButtonUp, {}, {kPadUp}},
-    KeyBinding{"down", "Down, Throw Behind (hold)", kButtonDown, {}, {kPadDown}},
+    KeyBinding{"up", nullptr, kButtonUp, {}, {kPadUp}},
+    KeyBinding{"down", nullptr, kButtonDown, {}, {kPadDown}},
     KeyBinding{"left", "Steer Left", kButtonLeft, {SDL_SCANCODE_A, SDL_SCANCODE_LEFT}, {kPadLeft}},
     KeyBinding{"right", "Steer Right", kButtonRight, {SDL_SCANCODE_D, SDL_SCANCODE_RIGHT}, {kPadRight}},
     KeyBinding{"drive", "Drive, Menu Up", kDrive, {SDL_SCANCODE_W, SDL_SCANCODE_UP}, {}},

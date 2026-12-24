@@ -33,3 +33,5 @@ Item. Confirm and Back come up in the places of Drive and Brake while no kart is
 and Look Behind are off until the player adds them. The buttons stand in the margin of a wide phone, the map and the other gauges stay at
 their 4:3 place while they show, and the clock keeps the top left corner (`HudRow::Top`). Seen at 2400x1080 in menus, a time trial and its
 pause menu.
+
+The Controls page has no row for the d-pad's up and down, which read "None" under the keyboard; the longest values now fit beside their arrows.
