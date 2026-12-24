@@ -76,6 +76,8 @@ add_library(
   game/save/title_continue.cpp
   game/ui/game_options.cpp
   game/ui/options_menu.cpp
+  game/ui/prompt_icons.cpp
+  game/ui/prompt_words.cpp
   game/ui/title_menu.cpp
   game/video/hud_anchor.cpp
   game/video/level_draw_margins.cpp

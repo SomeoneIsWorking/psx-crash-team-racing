@@ -1,5 +1,6 @@
 #pragma once
 
+#include "host_input.h"
 #include "key_layout.h"
 #include "pad_delivery.h"
 #include "touch_layout.h"
@@ -10,9 +11,14 @@ class Core;
 
 namespace ctr::input {
 
+// The brake key as it reaches a recording, a stick press the game never reads; DriveKeys makes it the game's buttons.
+inline constexpr std::uint16_t kBrake = psx::input::kButtonR3;
+
 // The controls on keyboard, controller and touch screen. docs/controls.md gives the reasons.
 psx::input::KeyLayout keyLayout();
 psx::input::TouchLayout touchLayout();
+// Its buttons that mean something now: a race or a menu.
+std::uint32_t touchButtonsShown(Core &core);
 
 // Drive and Brake are one key each on a keyboard and mean two things: gas and brake while a kart is driven, up and down
 // in a menu. They arrive as the pad's stick presses, which the game never reads, so a recording holds the player's key,

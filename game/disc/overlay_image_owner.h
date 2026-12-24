@@ -8,7 +8,6 @@
 #include <cstdint>
 #include <optional>
 #include <span>
-#include <vector>
 
 class Core;
 
@@ -31,13 +30,9 @@ public:
   [[nodiscard]] std::optional<std::size_t> takePending();
   void publishAfterCallback(Core &core, std::optional<std::size_t> candidate);
 
-  [[nodiscard]] std::size_t activeCount() const;
-
 private:
-  struct ActiveImage {
-    psx::cpu::ImageIdentity identity;
-    GuestAddressRange range;
-  };
+  // The active generation of a descriptor's image. The Core's catalog alone knows it: a loaded state replaces them all.
+  [[nodiscard]] static std::optional<psx::cpu::ImageIdentity> activeImage(Core &core, const OverlayDescriptor &module);
 
   // The BIGFILE.BIG start sector, found once; empty when the disc has no matching archive.
   std::optional<uint32_t> locateArchive(Core &core);
@@ -45,7 +40,6 @@ private:
 
   std::span<const OverlayDescriptor> descriptors_;
   std::optional<uint32_t> archiveLba_;
-  std::vector<std::optional<ActiveImage>> active_;
   std::optional<std::size_t> pending_;
 };
 

@@ -31,6 +31,8 @@ struct Element {
   const char *name = nullptr;
   bool fromRaceFrameOnly = false;
   std::optional<HudAnchor::Group> group;
+  // The top left corner, the one without a touch control.
+  psx::present::HudRow row = psx::present::HudRow::Other;
 };
 
 constexpr std::array kElements{
@@ -38,7 +40,7 @@ constexpr std::array kElements{
     Element{.address = native::kUiMapDrawDrivers, .name = "HUD UI_Map_DrawDrivers"},
     Element{.address = native::kUiMapDrawGhosts, .name = "HUD UI_Map_DrawGhosts"},
     Element{.address = native::kUiMapDrawTracking, .name = "HUD UI_Map_DrawTracking"},
-    Element{.address = native::kUiDrawRaceClock, .name = "HUD UI_DrawRaceClock"},
+    Element{.address = native::kUiDrawRaceClock, .name = "HUD UI_DrawRaceClock", .row = psx::present::HudRow::Top},
     Element{.address = native::kUiDrawPosSuffix, .name = "HUD UI_DrawPosSuffix", .group = HudAnchor::Group::Rank},
     Element{.address = native::kUiDrawLapCount, .name = "HUD UI_DrawLapCount"},
     Element{.address = native::kUiWeaponDrawSelf, .name = "HUD UI_Weapon_DrawSelf"},
@@ -69,8 +71,7 @@ constexpr std::array<GroupInstance, static_cast<std::size_t>(HudAnchor::Group::C
     {.rewardModel = native::kModelTrophy},
 }};
 
-bool isGroupInstance(Core &core, const GroupInstance &group, uint32_t tracker, uint32_t driver,
-                     uint32_t instance) {
+bool isGroupInstance(Core &core, const GroupInstance &group, uint32_t tracker, uint32_t driver, uint32_t instance) {
   if (group.driverOffset != 0u) {
     return driver != 0u && instance == core.mem_r32(driver + group.driverOffset);
   }
@@ -109,7 +110,8 @@ template <std::size_t Index> void drawAnchored(Core *core) {
       psx::present::anchorHudElement(c,
                                      orderingTableHead(c, tracker),
                                      {.first = first, .end = c.mem_r32(buffer + native::kBufferPrimCursorOffset)},
-                                     c.game->guestDisplay.plan().nativeExtent.width / 2);
+                                     c.game->guestDisplay.plan().nativeExtent.width / 2,
+                                     element.row);
   if constexpr (element.group.has_value()) {
     owner(c).shiftGroup(*element.group, dx);
   }

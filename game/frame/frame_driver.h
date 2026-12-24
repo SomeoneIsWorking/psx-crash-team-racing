@@ -37,6 +37,9 @@ public:
   explicit FrameDriver(Game &game);
 
   void stepFrame(Core &core, uint32_t frame) override;
+  // Whether everything the game is in the middle of lies in guest memory: past the boot, with no load, disc read or
+  // frame suffix owed.
+  [[nodiscard]] bool atRest(Core &core) const;
 
   [[nodiscard]] uint32_t completedFrames() const;
   [[nodiscard]] uint64_t budgetExitsForLastField() const;

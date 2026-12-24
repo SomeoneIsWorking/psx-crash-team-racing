@@ -26,6 +26,10 @@ public:
   std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
 
+  bool quickSaves() const override {
+    return true;
+  }
+  bool quickSaveReady(Core &core) const override;
   bool interpolates() const override {
     return true;
   }
@@ -47,8 +51,11 @@ public:
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
   psx::input::KeyLayout keyLayout() const override;
   psx::input::TouchLayout touchLayout() const override;
+  std::uint32_t touchButtonsShown(Core &core) const override;
   psx::input::PadPacket padAnswer(Core &core, const psx::input::PadPacket &packet) override;
   const psx::ui::MenuSkin *menuSkin() const override;
+  std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
 
   // The runtime of the title running on `core`; another title's core stops the run.
   static const Runtime &from(const Core &core);

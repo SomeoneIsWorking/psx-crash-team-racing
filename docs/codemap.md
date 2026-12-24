@@ -60,6 +60,7 @@ Frame loop: not owned. Each step dispatches main-loop state 3 `0x8003C58C` for o
 | `TitleContinue` | `game/save/title_continue.*` | What the main menu's CONTINUE does: loads the newest save |
 | `ui::TitleMenu` | `game/ui/title_menu.*` | The main menu's rows: the game's between CONTINUE (first and selected while a save exists) and OPTIONS (last) |
 | `ui::OptionsMenu` | `game/ui/options_menu.*` | OPTIONS, from the main menu and every pause menu, opens the port's menu over that screen (plan 0056) |
+| `ui::PromptIcons`, `ui::PromptWords` | `game/ui/prompt_*.*` | The set key or button in the place of the game's button pictures, and in the hub hints that name one |
 | `ui::GameOptions` | `game/ui/game_options.*` | The game's volumes and stereo as settings of the port's menu; the game's values follow the settings file |
 | the menu's document | `assets/menu/` | `menu.rml`, `menu.rcss`, fonts and arrows (`tools/art/menu_arrows.py`), built in by `psxport_add_menu_skin` |
 | guest menu helpers | `game/save/guest_menu.*` | Calls into the game's menu and text drawing |

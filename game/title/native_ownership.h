@@ -108,6 +108,15 @@ inline constexpr uint32_t kFrameWaitFieldsGpOffset = 840u;
 inline constexpr uint32_t kMainStateGpOffset = 0x188u;
 inline constexpr uint32_t kTrackerLevelIdOffset = 0x1A10u;
 inline constexpr uint32_t kTrackerGameModeOffset = 0u;
+// A pointer to each icon group: its icon count, then a pointer an icon. An icon ends in the texture words of a quad:
+// first corner and CLUT, second corner and texture page, third and fourth corner.
+inline constexpr uint32_t kTrackerIconGroups = 0x2114u;
+inline constexpr uint32_t kIconGroupCount = 0x12u;
+inline constexpr uint32_t kIconGroupIcons = 0x14u;
+inline constexpr uint32_t kIconFirstTexel = 0x14u;
+inline constexpr uint32_t kIconRight = 0x18u;
+inline constexpr uint32_t kIconTexturePage = 0x1Au;
+inline constexpr uint32_t kIconBottom = 0x1Du;
 inline constexpr uint32_t kGameModeLoading = 0x40000000u;
 inline constexpr uint32_t kMainStateRunning = 3u;
 // 0x8003CFC0(level) sets the load request [gp+0x18C] = -4 and the level [gp+0x190]; state 3 loads it.

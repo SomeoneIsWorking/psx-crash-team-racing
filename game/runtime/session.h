@@ -8,6 +8,8 @@
 #include "save/save_lists.h"
 #include "save/title_continue.h"
 #include "ui/game_options.h"
+#include "ui/prompt_icons.h"
+#include "ui/prompt_words.h"
 #include "video/scene_cut.h"
 
 class Core;
@@ -30,6 +32,9 @@ public:
   input::DriveKeys driveKeys;
   // The game's own options, from the player's settings.
   ui::GameOptions options;
+  // The buttons in the game's texts, as the player has set them.
+  ui::PromptIcons promptIcons;
+  ui::PromptWords promptWords;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

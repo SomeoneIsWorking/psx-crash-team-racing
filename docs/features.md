@@ -24,6 +24,8 @@ Title hops only. Each row is where CTR joins a psxport feature hop (`psxport F-X
 |---|---|---|
 | 1 | psxport F-INPUT.1 | `game/input/controls.cpp:ctr::input::keyLayout`/`touchLayout` — the actions on keyboard, controller and touch screen |
 | 2 | psxport F-INPUT.1 | `game/input/controls.cpp:DriveKeys::answer` — the gas and brake keys (L3, R3 in a recording) as Cross and Square with Down while a kart is driven, up and down in menus, from `ctr::Runtime::padAnswer` |
+| 3 | psxport F-INPUT.1 | `game/input/controls.cpp:touchButtonsShown` — a race's touch buttons, or Confirm and Back in menus |
+| 4 | psxport F-INPUT.1 | `game/ui/prompt_icons.*` — the font's button pictures as psxport prompt glyphs; `game/ui/prompt_words.*` — the hints that name a button in words |
 
 ## F-CD
 

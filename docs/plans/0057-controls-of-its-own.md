@@ -25,3 +25,11 @@ Hidden runs on the Ally at 2400x1080: the menus, an arcade race on Crash Cove an
 - Touch: Drive stays lit after a tap and the kart drives on, the stick steers, Hop is held at the same time.
 
 Not seen: a phone, throwing an item ahead or behind by its own key, a whole race.
+
+## Fewer touch buttons, 2026-12-24
+
+The user found the touch layout too full, and arrows read as camera buttons. Around the thumb now: Drive, Brake, Hop, Slide Boost and Use
+Item. Confirm and Back come up in the places of Drive and Brake while no kart is driven, Skip while the mask talks (`touchButtonsShown`); Map
+and Look Behind are off until the player adds them. The buttons stand in the margin of a wide phone, the map and the other gauges stay at
+their 4:3 place while they show, and the clock keeps the top left corner (`HudRow::Top`). Seen at 2400x1080 in menus, a time trial and its
+pause menu.

@@ -31,7 +31,14 @@ bool overlaps(GuestAddressRange lhs, GuestAddressRange rhs) {
 } // namespace
 
 OverlayImageOwner::OverlayImageOwner(std::span<const OverlayDescriptor> descriptors, std::optional<uint32_t> archiveLba)
-    : descriptors_(descriptors), archiveLba_(archiveLba), active_(descriptors.size()) {}
+    : descriptors_(descriptors), archiveLba_(archiveLba) {}
+
+std::optional<psx::cpu::ImageIdentity> OverlayImageOwner::activeImage(Core &core, const OverlayDescriptor &module) {
+  const auto range = core.mappedMainRamRange(module.loadAddress, module.byteSize);
+  const auto identity = range ? core.imageCatalog().resolve(*range) : std::nullopt;
+  const auto image = identity ? core.imageCatalog().describe(*identity) : std::nullopt;
+  return image && image->name == module.name ? identity : std::nullopt;
+}
 
 std::optional<uint32_t> OverlayImageOwner::locateArchive(Core &core) {
   if (archiveLba_) {
@@ -52,20 +59,15 @@ std::optional<uint32_t> OverlayImageOwner::locateArchive(Core &core) {
 }
 
 void OverlayImageOwner::retireOverwritten(Core &core, GuestAddressRange written) {
-  for (std::size_t index = 0; index < active_.size(); ++index) {
-    auto &active = active_[index];
-    if (!active || (written.valid() && !overlaps(active->range, written))) {
+  for (const OverlayDescriptor &module : descriptors_) {
+    const auto range = core.mappedMainRamRange(module.loadAddress, module.byteSize);
+    if (!range || (written.valid() && !overlaps(*range, written))) {
       continue;
     }
-    if (!core.imageCatalog().deactivate(active->identity)) {
-      lucent::error("ctr-overlay", "active {} generation was already missing", descriptors_[index].name);
-      std::abort();
+    if (const auto active = activeImage(core, module)) {
+      (void)core.imageCatalog().deactivate(*active);
+      lucent::info("ctr-overlay", "retired {} generation {} after disc write", module.name, active->generation);
     }
-    lucent::info("ctr-overlay",
-                 "retired {} generation {} after disc write",
-                 descriptors_[index].name,
-                 active->identity.generation);
-    active.reset();
   }
 }
 
@@ -144,27 +146,16 @@ void OverlayImageOwner::publishAfterCallback(Core &core, std::optional<std::size
     std::abort();
   }
   const uint64_t identity = contentIdentity({core.ram + range->begin, module.byteSize});
-  std::optional<ActiveImage> &slot = active_[*candidate];
-  if (slot.has_value()) {
-    if (!core.imageCatalog().deactivate(slot->identity)) {
-      lucent::error("ctr-overlay", "{} old generation was already missing at publication", module.name);
-      std::abort();
-    }
+  if (const auto earlier = activeImage(core, module)) {
+    (void)core.imageCatalog().deactivate(*earlier);
   }
   const auto active = core.imageCatalog().activate(module.name, *range, identity);
-  slot = ActiveImage{active, *range};
   lucent::info("ctr-overlay",
                "published {} generation {} as [{:08X},{:08X})",
                module.name,
                active.generation,
                range->begin,
                range->end);
-}
-
-std::size_t OverlayImageOwner::activeCount() const {
-  return std::count_if(active_.begin(), active_.end(), [](const auto &image) {
-    return image.has_value();
-  });
 }
 
 } // namespace ctr

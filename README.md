@@ -9,6 +9,8 @@ Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched.
 - **60 fps.** The original runs at 30; the frames in between are drawn from the game's own movement.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **Quick save and quick load** in play, with F5 and F9.
+- **Your own buttons on screen.** The game's button pictures show the key or controller button you have set.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **Autosave and Continue.** Adventure mode saves by itself each time you come back to the open world, and Continue at
   the top of the menu picks up from there. The saves you make yourself are kept separately.
@@ -55,7 +57,9 @@ options above; F11 switches full screen. Every key and button can be changed in 
 | Change Camera | V | View |
 | Map or Speed, Skip Talk | M or Tab | Y |
 | Pause | P | Menu |
-| Confirm, Back | Enter, Backspace | A, X |
+| Speed the game up | The key left of 1, held | None until you set one |
+| Quick save, quick load | F5, F9 | None until you set one |
+| Confirm, Back | Enter, Backspace | A, X or Y |
 
 [docs/controls.md](docs/controls.md) says why they are where they are.
 

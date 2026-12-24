@@ -47,7 +47,9 @@ The camera follows the kart. Menus use the directions, Cross or Circle to choose
 | Map or Speed, Skip Talk | M, Tab | |
 | Pause | P | |
 | Confirm | Enter | menus answer Cross, not Start, so Enter is not Pause |
-| Back | Backspace | |
+| Back | Backspace | Triangle, which the screens name for it; Square goes back too, but would brake |
+| Speed Up | the key left of 1 | held, or on and off if the options say so; Tab, which other games have for it, is the map here |
+| Quick Save, Quick Load | F5, F9 | apart from the game's own saves; also on the menu's Saves page |
 
 **W and S mean two things**, as in any PC racer: gas and brake in a race, up and down in a menu. The game's own buttons for these differ,
 so the port decides by what the game is doing (`DriveKeys`): Cross, and Square with Down, while a kart is driven, Up and Down
@@ -68,8 +70,12 @@ A stick stands where the left thumb lands and steers. Around the right thumb:
   the finger. Pressing Brake while it is on brakes.
 - **Hop** is the largest, under the thumb, which holds a slide. **Slide Boost** is above it, where the right forefinger comes down from the edge of
   the phone: a finger stays with the button it landed on, so a boost in a slide takes a second one.
-- Use Item stands beside Hop; hold the stick forward or back to throw it that way. Look Behind and Brake are further in.
-- Pause, map, Confirm and Back are small, in the top right corner. Menus also take the stick.
+- Use Item stands beside Hop; hold the stick forward or back to throw it that way. Brake is above Slide Boost.
+- In menus Confirm stands where Drive was and Back where Brake was; the stick moves. Skip comes up beside Pause while the mask talks in a hub.
+- Map and Look Behind are off until the player adds them under Move Touch Buttons.
+
+The controls stand in the margins beside the 4:3 picture of a wide phone, and the game's gauges stay at their 4:3 place while the controls
+show, so neither covers the other.
 
 ## Two players
 
@@ -78,4 +84,6 @@ Races for two to four wait for the ports themselves, not for keys.
 
 ## The game's prompts
 
-The game's pictures of buttons are drawn on its screens and in its lessons as PlayStation ones and do not follow the device.
+The pictures of buttons in the game's texts show the key or button that is set, for the device used last: Triangle, which leaves a
+screen, reads Backspace. The masks' hints that write a button's name ("press the R1 button") name the key instead. A PlayStation
+controller keeps the original pictures. On a touch screen the keyboard's keys show until psxport has pictures of the touch buttons.

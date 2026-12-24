@@ -3,11 +3,13 @@
 #include "core.h"
 #include "game.h"
 #include "host_input.h"
+#include "r3000.h"
 #include "title/native_ownership.h"
 
 #include <SDL3/SDL_scancode.h>
 
 #include <array>
+#include <cstdint>
 
 namespace ctr::input {
 namespace {
@@ -15,7 +17,6 @@ namespace {
 using namespace psx::input;
 
 constexpr std::uint16_t kDrive = kButtonL3;
-constexpr std::uint16_t kBrake = kButtonR3;
 
 // A prompt shows the first action of its button that has a key, so Confirm and Back carry the menu keys.
 constexpr std::array kLayout{
@@ -30,7 +31,8 @@ constexpr std::array kLayout{
                kButtonCross,
                {SDL_SCANCODE_RETURN, SDL_SCANCODE_KP_ENTER},
                {kPadSouth, kPadRightTrigger}},
-    KeyBinding{"back", "Back, Brake", kButtonSquare, {SDL_SCANCODE_BACKSPACE}, {kPadWest}},
+    KeyBinding{"back", "Back", kButtonTriangle, {SDL_SCANCODE_BACKSPACE}, {}},
+    KeyBinding{"brake_button", "Brake, Back", kButtonSquare, {}, {kPadWest}},
     KeyBinding{"hop", "Hop, Slide", kButtonR1, {SDL_SCANCODE_SPACE}, {kPadRightShoulder}},
     KeyBinding{
         "slide_boost", "Hop, Slide Boost", kButtonL1, {SDL_SCANCODE_LSHIFT, SDL_SCANCODE_RSHIFT}, {kPadLeftShoulder}},
@@ -45,18 +47,27 @@ constexpr std::array kLayout{
 
 // The gas stays on after a tap: the thumb that would hold it hops, slides and throws. The boost lies
 // above the hop: a finger stays with the button it landed on, so the thumb holds a slide and the forefinger taps.
-constexpr std::array kTouch{
-    TouchButton{"drive", "direction_up", kDrive, TouchCorner::BottomRight, 0.9F, 2.75F, 1.3F, false, true},
-    TouchButton{"brake", "direction_down", kBrake, TouchCorner::BottomRight, 3.95F, 0.6F, 1.0F},
-    TouchButton{"hop", "jump", kButtonR1, TouchCorner::BottomRight, 1.0F, 1.1F, 1.5F},
-    TouchButton{"slide_boost", "turbo", kButtonL1, TouchCorner::BottomRight, 2.45F, 2.4F, 1.3F},
-    TouchButton{"use_item", "power2", kButtonCircle, TouchCorner::BottomRight, 2.5F, 0.85F, 1.2F},
-    TouchButton{"look_behind", "view", kButtonR2, TouchCorner::BottomRight, 3.65F, 1.9F, 0.9F},
-    TouchButton{"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
-    TouchButton{"map", "map", kButtonTriangle, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F},
-    TouchButton{"accelerate", "confirm", kButtonCross, TouchCorner::TopRight, 0.4F, 1.5F, 0.9F},
-    TouchButton{"back", "back", kButtonSquare, TouchCorner::TopRight, 1.6F, 1.5F, 0.9F},
-};
+// Confirm and Back take the places of gas and brake while no kart is driven. All stand in the margin beside the 4:3
+// picture of a 20:9 phone, 2.5 units wide, where no gauge is.
+enum Touch : std::uint8_t { Gas, Brake, Hop, Boost, Item, PauseRace, Skip, Confirm, Back, Map, LookBehind, Count };
+
+constexpr std::array<TouchButton, Touch::Count> kTouch{{
+    {"drive", "turbo", kDrive, TouchCorner::BottomRight, 0.65F, 2.2F, 1.3F, false, true},
+    {"brake", "rewind", kBrake, TouchCorner::BottomRight, 1.9F, 2.95F, 1.0F},
+    {"hop", "jump", kButtonR1, TouchCorner::BottomRight, 0.72F, 0.85F, 1.4F},
+    {"slide_boost", "flame", kButtonL1, TouchCorner::BottomRight, 1.9F, 1.8F, 1.15F},
+    {"use_item", "power2", kButtonCircle, TouchCorner::BottomRight, 1.95F, 0.65F, 1.1F},
+    {"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
+    {"skip", "skip", kButtonTriangle, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F},
+    {"accelerate", "confirm", kButtonCross, TouchCorner::BottomRight, 0.65F, 2.2F, 1.3F},
+    {"back", "back", kButtonTriangle, TouchCorner::BottomRight, 1.9F, 2.95F, 1.0F},
+    {"map", "map", kButtonTriangle, TouchCorner::TopRight, 0.4F, 1.5F, 0.8F, false, false, true},
+    {"look_behind", "view", kButtonR2, TouchCorner::BottomLeft, 0.55F, 3.5F, 0.9F, false, false, true},
+}};
+
+constexpr std::uint32_t bit(Touch button) {
+  return 1u << button;
+}
 
 bool drivesKart(Core &core) {
   constexpr std::uint32_t kNotDriving = native::kGameModeAnyPause | native::kGameModeMainMenu |
@@ -74,6 +85,14 @@ KeyLayout keyLayout() {
 
 TouchLayout touchLayout() {
   return {.buttons = kTouch};
+}
+
+std::uint32_t touchButtonsShown(Core &core) {
+  if (!drivesKart(core)) {
+    return bit(Confirm) | bit(Back) | bit(PauseRace);
+  }
+  const std::uint32_t race = ~(bit(Confirm) | bit(Back) | bit(Skip));
+  return core.mem_r16(core.r[psx::cpu::kGp] + native::kMaskHintActiveGpOffset) != 0u ? race | bit(Skip) : race;
 }
 
 PadPacket DriveKeys::answer(Core &core, const PadPacket &packet) {

@@ -41,6 +41,12 @@ FrameDriver::FrameDriver(Game &game)
     : discReadOwner_(session(game.core).discRead), presentation_(session(game.core).sceneCut), field_(presentation_),
       resourceLoad_(field_), resourcePump_(field_), startupAudio_(field_) {}
 
+bool FrameDriver::atRest(Core &core) const {
+  return bootEntered_ && core.mem_r32(native::kFirstBootFlag) == 0u && !startupAudio_.ownsContinuation() &&
+         !resourcePump_.isActive() && !resourceLoad_.ownsSuffix() && !discReadOwner_.hasPendingCompletion() &&
+         !frameSuffix_.isPending();
+}
+
 void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   if (!core.game) {
     lucent::error("ctr-frame", "frame {} has no bound Game", frame);
@@ -120,6 +126,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     save::rewordCardMessages(core);
     session(core).autosave.onFieldStart(core);
     session(core).options.onFieldStart(core);
+    session(core).promptWords.onFieldStart(core);
     execution = dispatchField(core, native::kFrameLoopResume, native::kFrameOwner);
     if (execution->reason == psx::cpu::ExecutionExitReason::GuestReturn) {
       session(core).drawReplay.frame().beforeDraw(core);
