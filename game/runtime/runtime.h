@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <span>
 
 class Core;
 class Game;
@@ -42,6 +43,9 @@ public:
   [[nodiscard]] const psx::cd::StockLibcd &libcd() const {
     return libcd_;
   }
+
+  std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
+  const psx::ui::MenuSkin *menuSkin() const override;
 
   // The runtime of the title running on `core`; another title's core stops the run.
   static const Runtime &from(const Core &core);

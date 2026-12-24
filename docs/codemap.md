@@ -56,7 +56,11 @@ Frame loop: not owned. Each step dispatches main-loop state 3 `0x8003C58C` for o
 | `SavedGame`, `allSaves`, `stampPlace` | `game/save/saved_games.*` | The four places of the card file and psxport's autosave copies as one list, newest first; the date a place was written, in three bytes the game never reads |
 | `AdventureAutosave` | `game/save/adventure_autosave.*` | On arrival in an adventure hub with something new since the newest copy, the save file with the live adventure in it goes to psxport's `CardAutosave` |
 | `SaveLists` | `game/save/save_lists.*` | The game's save lists: every save with its hub and date, scrolled four at a time, a new adventure's place chosen for the player |
-| `TitleContinue` | `game/save/title_continue.*` | CONTINUE as the main menu's first, selected row while a save exists; loads the newest |
+| `TitleContinue` | `game/save/title_continue.*` | What the main menu's CONTINUE does: loads the newest save |
+| `ui::TitleMenu` | `game/ui/title_menu.*` | The main menu's rows: the game's between CONTINUE (first and selected while a save exists) and OPTIONS (last) |
+| `ui::OptionsMenu` | `game/ui/options_menu.*` | OPTIONS, from the main menu and every pause menu, opens the port's menu over that screen (plan 0056) |
+| `ui::GameOptions` | `game/ui/game_options.*` | The game's volumes and stereo as settings of the port's menu; the game's values follow the settings file |
+| the menu's document | `assets/menu/` | `menu.rml`, `menu.rcss`, fonts and arrows (`tools/art/menu_arrows.py`), built in by `psxport_add_menu_skin` |
 | guest menu helpers | `game/save/guest_menu.*` | Calls into the game's menu and text drawing |
 | `DiscReadOwner`, `readWithCompletionCallback` | `game/disc/async_disc_owner.*` | The title's `CdRead`: the stock synchronous transfer, then the libcd completion callback owed until the loader that called `CdRead` returns |
 | `OverlayImageOwner` | `game/disc/overlay_image_owner.*` | An exact BIGFILE entry read as an image candidate, published after the retail callback relocates it |

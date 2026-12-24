@@ -82,7 +82,8 @@ says how to build it, how it works and where everything is.
 
 ## Legal
 
-The code's licence is in [LICENSE](LICENSE).
+The code's licence is in [LICENSE](LICENSE). The menu's fonts, Caesar Dressing and Goldman, are under the SIL Open Font
+License 1.1 (`assets/menu/*-OFL.txt`).
 
 This is a fan project, not affiliated with or endorsed by the owners of the game, who hold all rights to it.
 

@@ -6,6 +6,7 @@
 #include "save/adventure_autosave.h"
 #include "save/save_lists.h"
 #include "save/title_continue.h"
+#include "ui/game_options.h"
 #include "video/scene_cut.h"
 
 class Core;
@@ -25,6 +26,8 @@ public:
   save::AdventureAutosave autosave;
   save::SaveLists saveLists;
   save::TitleContinue titleContinue;
+  // The game's own options, from the player's settings.
+  ui::GameOptions options;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

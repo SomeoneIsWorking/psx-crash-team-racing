@@ -11,19 +11,19 @@ class Core;
 
 namespace ctr::save {
 
-// CONTINUE at the head of the main menu while there is a save: it takes the menu's own route to the load list and
-// loads the newest save there instead of opening the list. The menu's procedure sees the game's own rows, so the
-// port's table is taken out for each of its calls.
+// The main menu's CONTINUE (ui::TitleMenu holds the row): it takes the menu's own route to the load list and loads the
+// newest save there instead of opening the list.
 class TitleContinue {
 public:
   [[nodiscard]] static std::span<const FieldOverrideBinding> bindings();
 
+  [[nodiscard]] bool hasSave(Core &core);
+  // CONTINUE was taken, and the menu's procedure has set ADVENTURE up.
+  void choose(Core &core);
+
 private:
-  static void onMainMenu(Core *core);
   static void onTitleUpdate(Core *core);
 
-  void runMainMenu(Core &core);
-  [[nodiscard]] bool hasSave(Core &core);
   [[nodiscard]] static bool load(Core &core);
 
   std::vector<SavedGame> kept_;

@@ -14,6 +14,8 @@
 #include "runtime/session.h"
 #include "save/save_words.h"
 #include "title/native_ownership.h"
+#include "ui/options_menu.h"
+#include "ui/title_menu.h"
 #include "video/pause_backdrop.h"
 
 #include <array>
@@ -83,6 +85,8 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   const FieldOverrideScope hudOverrides(core, HudAnchor::bindings());
   const FieldOverrideScope saveListOverrides(core, save::SaveLists::bindings());
   const FieldOverrideScope continueOverrides(core, save::TitleContinue::bindings());
+  const FieldOverrideScope titleMenuOverrides(core, ui::TitleMenu::bindings());
+  const FieldOverrideScope optionsOverrides(core, ui::OptionsMenu::bindings());
   field_.beginField();
 
   core.game->timing.logicFrame = frame;
@@ -115,6 +119,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     LoadRemoval::onFieldStart(core);
     save::rewordCardMessages(core);
     session(core).autosave.onFieldStart(core);
+    session(core).options.onFieldStart(core);
     execution = dispatchField(core, native::kFrameLoopResume, native::kFrameOwner);
     if (execution->reason == psx::cpu::ExecutionExitReason::GuestReturn) {
       session(core).drawReplay.frame().beforeDraw(core);

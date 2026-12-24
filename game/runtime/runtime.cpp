@@ -1,11 +1,13 @@
 #include "runtime/runtime.h"
 
 #include "core.h"
+#include "ctr_menu_skin.h"
 #include "execution/platform_leaves.h"
 #include "frame/frame_driver.h"
 #include "game.h"
 #include "runtime/session.h"
 #include "title/native_ownership.h"
+#include "ui/game_options.h"
 
 #include <lucent/log.h>
 
@@ -62,6 +64,14 @@ psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
 
 bool Runtime::sealedFrameIsCut(Core &core) const {
   return session(core).sceneCut.isCut();
+}
+
+std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
+  return ui::GameOptions::settings();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &ctr_menu::skin;
 }
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {

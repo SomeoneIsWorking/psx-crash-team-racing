@@ -12,6 +12,8 @@ if(NOT EXISTS "${PSXPORT_DIR}/cmake/psxport.cmake")
 endif()
 message(STATUS "psxport framework: ${PSXPORT_DIR}")
 
+# Here first: its tool path is a variable of the including scope.
+include("${PSXPORT_DIR}/cmake/menu_skin.cmake")
 add_subdirectory("${PSXPORT_DIR}" psxport_build)
 
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/titles/ctr/executable.json" CTR_EXECUTABLE_MANIFEST)
@@ -71,6 +73,9 @@ add_library(
   game/save/save_words.cpp
   game/save/saved_games.cpp
   game/save/title_continue.cpp
+  game/ui/game_options.cpp
+  game/ui/options_menu.cpp
+  game/ui/title_menu.cpp
   game/video/hud_anchor.cpp
   game/video/level_draw_margins.cpp
   game/video/pause_backdrop.cpp
@@ -84,6 +89,7 @@ add_library(
 target_include_directories(ctr_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/game" "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_features(ctr_game PUBLIC cxx_std_20)
 target_link_libraries(ctr_game PUBLIC psxport)
+psxport_add_menu_skin(ctr_game NAME ctr DIR assets/menu)
 
 psxport_add_product(
   ctr_port

@@ -429,6 +429,37 @@ inline constexpr uint32_t kTrackerNextLevelOffset = 0x1EB0u;
 inline constexpr uint32_t kTrackerPreviousNameOffset = 0x1D54u;
 inline constexpr uint32_t kTrackerCurrentNameOffset = 0x1D65u;
 
+// A menu's rows by their string id. OPTIONS is retail's row in the pause menus; the port adds it to the main menu.
+inline constexpr uint32_t kMenuRowBytes = 6u;
+inline constexpr uint32_t kMenuRowsEnd = 0xFFFFu;
+inline constexpr uint32_t kStringOptions = 0xEu;
+// Every pause menu's procedure; a row taken while the tracker's byte still counts down after pausing does nothing.
+inline constexpr uint32_t kPauseMenuProc = 0x80039A44u;
+inline constexpr uint32_t kTrackerPauseCooldownOffset = 0x1D38u;
+inline constexpr uint32_t kGameModePaused = 0x1u;
+
+// The game's options (ctr-decomp docs/options.md): three volumes 0..255 and stereo 1 / mono 0, set by howl_VolumeSet
+// (channel, volume) and howl_ModeSet(stereo). OptionsMenu_TestSound(channel, 1) plays a channel's sample, (0, 0) ends
+// it.
+inline constexpr uint32_t kAudioEnabled = 0x8008D05Cu;
+inline constexpr uint32_t kVolumeEffects = 0x8008D7ACu;
+inline constexpr uint32_t kVolumeMusic = 0x8008D7B8u;
+inline constexpr uint32_t kVolumeVoice = 0x8008D7BCu;
+inline constexpr uint32_t kStereo = 0x8008D7CCu;
+inline constexpr uint32_t kSetVolume = 0x8002B130u;
+inline constexpr uint32_t kSetStereo = 0x8002B1FCu;
+inline constexpr uint32_t kTestSound = 0x8002B208u;
+// Set once the save file's options have been applied; they stand in GameSave as three halfwords and a stereo word.
+inline constexpr uint32_t kOptionsLoaded = 0x8008D8F0u;
+inline constexpr uint32_t kGameSaveVolumes = 0x1494u;
+inline constexpr uint32_t kGameSaveStereo = 0x14B8u;
+// While one of these holds, the game has lowered the volumes and puts its own copy back: a load's fade, the mask's
+// hint, and a scene script's (overlay 233).
+inline constexpr uint32_t kStoredVolumeActive = 0x8008D79Fu;
+inline constexpr uint32_t kMaskHintState = 0x8008D874u;
+inline constexpr uint32_t kSceneControlsAudio = 0x800B0B8Cu;
+inline constexpr uint32_t kGameModeCutscene = 0x20000000u;
+
 // Overlay 230, the front end: the main menu's two row tables (the second with the scrapbook), its menu, its procedure
 // and the title's state machine, which opens what the menu asked for once the title has moved out.
 inline constexpr std::string_view kFrontEndImage = "BF0230";
@@ -436,6 +467,9 @@ inline constexpr uint32_t kMainMenuRows = 0x800B44E4u;
 inline constexpr uint32_t kMainMenuRowsWithScrapbook = 0x800B4510u;
 inline constexpr uint32_t kMainMenu = 0x800B4540u;
 inline constexpr uint32_t kMainMenuProc = 0x800ACFF4u;
+// The main menu's frames to the demo, counted down while no button is held.
+inline constexpr uint32_t kTrackerDemoCountdownOffset = 0x1EDCu;
+inline constexpr uint32_t kDemoCountdownFrames = 900u;
 inline constexpr uint32_t kTitleUpdate = 0x800ABCACu;
 inline constexpr uint32_t kTitleRoute = 0x800B59E0u;
 inline constexpr uint32_t kTitleRouteLoadAdventure = 1u;
