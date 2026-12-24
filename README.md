@@ -59,7 +59,7 @@ Pictures in widescreen with the resolution raised.
 
 ## Known problems
 
-In v0.3.3, the current release:
+In v0.3.4, the current release:
 
 - **Only a small part has been played.** Single-player Arcade races and Time Trial load and can be driven, and
   Adventure mode reaches its first area. No championship or adventure has been finished in this port yet.
