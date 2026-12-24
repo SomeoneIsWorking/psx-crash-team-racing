@@ -18,6 +18,13 @@ Title hops only. Each row is where CTR joins a psxport feature hop (`psxport F-X
 | 1 | psxport F-TURN.2 | `game/frame/frame_driver.cpp:FrameDriver::stepFrame` — field overrides, host work, the owed continuation, one field from the admitted entry or `0x8003CEB4`, one commit |
 | 2 | psxport F-TURN.2 | `game/frame/frame_suffix.cpp:FrameSuffix::resume` — the retail suffix `0x80037880` once its DrawSync and two-field VSync waits clear |
 
+## F-INPUT
+
+| hop | joins | owner |
+|---|---|---|
+| 1 | psxport F-INPUT.1 | `game/input/controls.cpp:ctr::input::keyLayout`/`touchLayout` — the actions on keyboard, controller and touch screen |
+| 2 | psxport F-INPUT.1 | `game/input/controls.cpp:DriveKeys::answer` — the gas and brake keys (L3, R3 in a recording) as Cross and Square with Down while a kart is driven, up and down in menus, from `ctr::Runtime::padAnswer` |
+
 ## F-CD
 
 | hop | joins | owner |

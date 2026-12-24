@@ -1,0 +1,81 @@
+# Crash Team Racing's controls
+
+What the player does, and why each action sits where it does on keyboard, controller and touch screen. The keys are
+`game/input/controls.cpp`; every one can be changed in the port's menu (Esc, Controls). Sources: the published button list
+([psxdatacenter, SCUS-94426](https://psxdatacenter.com/games/U/C/SCUS-94426.html)) and the decomp (`VehPhysProc.c`, `RECTMENU.c`).
+
+## From moment to moment
+
+The player drives a kart round a track against seven others, picks up items and uses them.
+
+- **All the time:** the gas, held for the whole race, and steering.
+- **Many times a lap:** the powerslide. Hop with one of the two hop buttons and keep it held while steering: the kart slides. Tap the
+  *other* hop button up to three times when the exhaust turns black, and each tap is a boost. So one race has the gas held, one hop held, the
+  other tapped and the stick steering, all at once. The controls stand or fall with this.
+- **Often:** hop, also over a crest for a jump boost; use an item, forwards or backwards.
+- **Now and then:** brake, look behind before dropping an item.
+- **Seldom:** change the camera, the map or speedometer, pause.
+
+| action | button | held or tapped | with what |
+|---|---|---|---|
+| Drive | Cross | held all race | everything |
+| Steer | left, right | held | everything |
+| Brake and reverse | Square, Down with it to reverse | held | steering; Cross and Square together turn on the spot |
+| Hop, Slide | R1 (L1 does the same) | held to slide | Drive, Steer |
+| Slide Boost | the other of the two | tapped, three times | the held one, Drive, Steer |
+| Use Item | Circle | tapped | Drive; Up throws it ahead, Down behind |
+| Look Behind | R2 | held | Drive |
+| Change Camera | L2 | tapped | - |
+| Map or Speed, Skip Talk | Triangle | tapped | - |
+| Pause | Start | tapped | - |
+
+The camera follows the kart. Menus use the directions, Cross or Circle to choose and Square or Triangle to go back.
+
+## Keyboard
+
+| action | keys | why there |
+|---|---|---|
+| Drive | W, Up | what every PC racer uses for the gas |
+| Brake and Reverse | S, Down | the same; one key does the original's Square and Down |
+| Steer | A D, Left Right | |
+| Hop, Slide | Space | the thumb is free of the four driving keys and can hold it |
+| Hop, Slide Boost | Left Shift, Right Shift | the little finger taps it while the thumb holds Space; either may hold and the other tap |
+| Use Item | E, Left Ctrl | beside W |
+| Throw Item Ahead, Behind | R, Q | one key for what is Circle with Up or Down held |
+| Look Behind | C | |
+| Change Camera | V | |
+| Map or Speed, Skip Talk | M, Tab | |
+| Pause | P | |
+| Confirm | Enter | menus answer Cross, not Start, so Enter is not Pause |
+| Back | Backspace | |
+
+**W and S mean two things**, as in any PC racer: gas and brake in a race, up and down in a menu. The game's own buttons for these differ,
+so the port decides by what the game is doing (`DriveKeys`): Cross, and Square with Down, while a kart is driven, Up and Down
+otherwise. A key held when the pause menu opens moves nothing in it until it is pressed again. In a hint or a talk W is Up and does not
+choose anything.
+
+## Controller
+
+**Right trigger drives, left trigger brakes and reverses.** A still drives and X still brakes, as on the original. The bumpers hop and boost,
+as L1 and R1 did, B uses an item, Y is the map, View changes the camera, pressing the right stick looks behind and Menu pauses. What moved from the
+original: Look Behind and Change Camera, which were on R2 and L2. In menus A chooses, X or Y goes back, and the right trigger is A too.
+
+## Touch screen
+
+A stick stands where the left thumb lands and steers. Around the right thumb:
+
+- **Drive stays on after a tap** and goes off with the next: a thumb that held it for a whole race could do nothing else. A longer press lets go with
+  the finger. Pressing Brake while it is on brakes.
+- **Hop** is the largest, under the thumb, which holds a slide. **Slide Boost** is above it, where the right forefinger comes down from the edge of
+  the phone: a finger stays with the button it landed on, so a boost in a slide takes a second one.
+- Use Item stands beside Hop; hold the stick forward or back to throw it that way. Look Behind and Brake are further in.
+- Pause, map, Confirm and Back are small, in the top right corner. Menus also take the stick.
+
+## Two players
+
+The port answers for one controller port. A second controller adds to the first player's kart, and a second keyboard player gets nothing.
+Races for two to four wait for the ports themselves, not for keys.
+
+## The game's prompts
+
+The game's pictures of buttons are drawn on its screens and in its lessons as PlayStation ones and do not follow the device.

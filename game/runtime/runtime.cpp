@@ -5,6 +5,7 @@
 #include "execution/platform_leaves.h"
 #include "frame/frame_driver.h"
 #include "game.h"
+#include "input/controls.h"
 #include "runtime/session.h"
 #include "title/native_ownership.h"
 #include "ui/game_options.h"
@@ -68,6 +69,18 @@ bool Runtime::sealedFrameIsCut(Core &core) const {
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
   return ui::GameOptions::settings();
+}
+
+psx::input::KeyLayout Runtime::keyLayout() const {
+  return input::keyLayout();
+}
+
+psx::input::TouchLayout Runtime::touchLayout() const {
+  return input::touchLayout();
+}
+
+psx::input::PadPacket Runtime::padAnswer(Core &core, const psx::input::PadPacket &packet) {
+  return session(core).driveKeys.answer(core, packet);
 }
 
 const psx::ui::MenuSkin *Runtime::menuSkin() const {

@@ -3,6 +3,7 @@
 #include "disc/async_disc_owner.h"
 #include "frame/draw_replay.h"
 #include "game_runtime.h"
+#include "input/controls.h"
 #include "save/adventure_autosave.h"
 #include "save/save_lists.h"
 #include "save/title_continue.h"
@@ -26,6 +27,7 @@ public:
   save::AdventureAutosave autosave;
   save::SaveLists saveLists;
   save::TitleContinue titleContinue;
+  input::DriveKeys driveKeys;
   // The game's own options, from the player's settings.
   ui::GameOptions options;
 };

@@ -58,5 +58,3 @@ Pictures for the screens, values read from the running game for the rest.
   kept its own, also after CONTINUE into the hub and the mask's hint there, which lowers the music and puts it back.
 
 Not seen: a podium or boss scene with changed volumes, the backup rows with backups to load, a phone's screen.
-
-The Controls page has an empty `#key_bindings` for psxport plan 0282.

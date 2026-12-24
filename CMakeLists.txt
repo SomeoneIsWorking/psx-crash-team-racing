@@ -56,6 +56,7 @@ add_library(
   game/execution/spu_dma_callback_registration.cpp
   game/load/load_removal.cpp
   game/load/load_trace.cpp
+  game/input/controls.cpp
   game/frame/draw_replay.cpp
   game/frame/draw_section.cpp
   game/frame/field_boundary.cpp

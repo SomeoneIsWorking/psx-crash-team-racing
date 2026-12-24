@@ -419,6 +419,7 @@ inline constexpr uint32_t kMenuCallReasonOffset = 0x1Eu;
 inline constexpr uint32_t kMenuCallTaken = 0u;
 inline constexpr uint32_t kMenuDrawsNext = 0x10u;
 inline constexpr uint32_t kMenuDesired = 0x8008D924u;
+inline constexpr uint32_t kMenuActive = 0x8008D908u; // the menu that is up, or 0
 inline constexpr uint32_t kMenuClearInput = 0x80046404u;
 inline constexpr uint32_t kMenuSaveList = 0x80085B88u;
 // The menu that loads the tracker's level, from its getter.
@@ -437,6 +438,7 @@ inline constexpr uint32_t kStringOptions = 0xEu;
 inline constexpr uint32_t kPauseMenuProc = 0x80039A44u;
 inline constexpr uint32_t kTrackerPauseCooldownOffset = 0x1D38u;
 inline constexpr uint32_t kGameModePaused = 0x1u;
+inline constexpr uint32_t kGameModeAnyPause = 0xFu;
 
 // The game's options (ctr-decomp docs/options.md): three volumes 0..255 and stereo 1 / mono 0, set by howl_VolumeSet
 // (channel, volume) and howl_ModeSet(stereo). OptionsMenu_TestSound(channel, 1) plays a channel's sample, (0, 0) ends
@@ -459,6 +461,8 @@ inline constexpr uint32_t kStoredVolumeActive = 0x8008D79Fu;
 inline constexpr uint32_t kMaskHintState = 0x8008D874u;
 inline constexpr uint32_t kSceneControlsAudio = 0x800B0B8Cu;
 inline constexpr uint32_t kGameModeCutscene = 0x20000000u;
+inline constexpr uint32_t kGameModeMainMenu = 0x2000u;
+inline constexpr uint32_t kGameModeEndOfRace = 0x200000u;
 
 // Overlay 230, the front end: the main menu's two row tables (the second with the scrapbook), its menu, its procedure
 // and the title's state machine, which opens what the menu asked for once the title has moved out.

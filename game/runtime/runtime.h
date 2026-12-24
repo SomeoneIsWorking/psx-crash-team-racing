@@ -45,6 +45,9 @@ public:
   }
 
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
+  psx::input::KeyLayout keyLayout() const override;
+  psx::input::TouchLayout touchLayout() const override;
+  psx::input::PadPacket padAnswer(Core &core, const psx::input::PadPacket &packet) override;
   const psx::ui::MenuSkin *menuSkin() const override;
 
   // The runtime of the title running on `core`; another title's core stops the run.
