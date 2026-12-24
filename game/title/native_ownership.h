@@ -93,6 +93,11 @@ inline constexpr uint32_t kTrackerInstancePoolOffset = 0x18F8u;
 // drivers[8].
 inline constexpr uint32_t kTrackerDriversOffset = 0x24ECu;
 inline constexpr uint32_t kDriverCount = 8u;
+// ElimBG_SaveScreenshot_Full: the frame a race pauses, the 512x216 picture of back buffer gGT->swapchainIndex (+0xC, a
+// buffer every 0x128 rows) read back, each pixel's green >> 1 packed as a 4-bit index and loaded at (512, 0).
+// ElimBG_HandleState draws that page as 128x16 tiles under a sepia CLUT until the race goes on.
+inline constexpr uint32_t kPauseScreenshot = 0x8002459Cu;
+inline constexpr uint32_t kTrackerSwapchainIndexOffset = 0xCu;
 // The suffix waits on the DrawSync callback byte and the VSync callback's two-field countdown.
 inline constexpr uint32_t kDrawSyncCallbackSlot = 0x8008AD8Cu;
 inline constexpr uint32_t kGameStateGpOffset = 832u;

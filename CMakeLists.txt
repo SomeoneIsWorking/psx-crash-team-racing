@@ -73,6 +73,7 @@ add_library(
   game/save/title_continue.cpp
   game/video/hud_anchor.cpp
   game/video/level_draw_margins.cpp
+  game/video/pause_backdrop.cpp
   game/video/presentation_owner.cpp
   game/video/projection_owner.cpp
   game/video/race_flag_draw.cpp

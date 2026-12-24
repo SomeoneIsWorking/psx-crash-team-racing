@@ -14,6 +14,7 @@
 #include "runtime/session.h"
 #include "save/save_words.h"
 #include "title/native_ownership.h"
+#include "video/pause_backdrop.h"
 
 #include <array>
 #include <cstdlib>
@@ -54,7 +55,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 17> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 18> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -68,6 +69,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
       {native::kSkyDraw, "sky draw margin owner", onSkyDraw},
       {native::kSkyGlowDraw, "sky glow margin owner", onSkyGlowDraw},
+      {native::kPauseScreenshot, "pause backdrop owner", savePauseBackdrop},
       {native::kCutsceneUseOpcode, "crate logo skip", CrateLogoSkip::useOpcode, native::kCutsceneImage},
       {native::kRequestLevelLoad, "level load request owner", LoadRemoval::onRequestLevelLoad},
       {native::kHubSwapNow, "hub swap owner", LoadRemoval::onHubSwapNow},
