@@ -29,15 +29,10 @@ constexpr std::size_t kLongestString = 512;
 
 // In the capitals the game's font has, and never longer than the words it stands for.
 std::string controlName(Core &core, const Naming &naming) {
-  psx::input::HostInput &input = core.game->hostInput;
-  const bool keyboard = input.glyphs().family() == psx::input::PadFamily::Keyboard;
-  const psx::input::KeyCode code = keyboard ? input.keys().keyFor(naming.button) : input.keys().padFor(naming.button);
   std::string name;
-  if (code != psx::input::kNoKey) {
-    for (const char letter : keyboard ? psx::input::KeyMap::describe({.keys = {code}}) : input.glyphs().padName(code)) {
-      if (letter == ' ' || std::isalnum(static_cast<unsigned char>(letter)) != 0) {
-        name += static_cast<char>(std::toupper(static_cast<unsigned char>(letter)));
-      }
+  for (const char letter : core.game->hostInput.glyphs().controlName(naming.button)) {
+    if (letter == ' ' || std::isalnum(static_cast<unsigned char>(letter)) != 0) {
+      name += static_cast<char>(std::toupper(static_cast<unsigned char>(letter)));
     }
   }
   return name.empty() || name.size() > naming.words.size() ? "THE SET KEY" : name;
