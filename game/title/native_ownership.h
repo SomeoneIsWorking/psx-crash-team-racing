@@ -366,6 +366,14 @@ inline constexpr uint32_t kDriverPositionOffset = 0x2D4u;
 inline constexpr uint32_t kDriverPreviousPositionOffset = 0x2E0u;
 inline constexpr uint32_t kDriverHeadingOffset = 0x2EEu;
 inline constexpr uint32_t kDriverMoveHeadingOffset = 0x39Au;
+// The driver's model's instance, whose flags say it is mirrored at a plane.
+inline constexpr uint32_t kDriverInstanceOffset = 0x1Cu;
+inline constexpr uint32_t kInstanceFlagsOffset = 0x28u;
+inline constexpr uint32_t kInstanceReflective = 0x4000u;
+// VehStuckProc_RevEngine_Init(thread, driver): the kart waits to drive, at a start or, with this byte set, while the
+// mask lowers it to the track.
+inline constexpr uint32_t kVehRevEngineInit = 0x80067F4Cu;
+inline constexpr uint32_t kDriverMaskCarriesOffset = 0x594u;
 // VehBirth_TeleportSelf starts the kart in front of the hub's boss garage and clears the bit; without it a kart that
 // comes from a track starts at that track's warp pad, and one the hub does not have leaves it off the map.
 inline constexpr uint32_t kGameMode2SpawnAtBoss = 0x1u;

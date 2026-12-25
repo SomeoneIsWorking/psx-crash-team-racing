@@ -81,6 +81,7 @@ add_library(
   game/ui/prompt_words.cpp
   game/ui/title_menu.cpp
   game/video/hud_anchor.cpp
+  game/video/mask_drop.cpp
   game/video/view_margins.cpp
   game/video/pause_backdrop.cpp
   game/video/presentation_owner.cpp

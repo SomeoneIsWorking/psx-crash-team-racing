@@ -16,6 +16,7 @@
 #include "title/native_ownership.h"
 #include "ui/options_menu.h"
 #include "ui/title_menu.h"
+#include "video/mask_drop.h"
 #include "video/pause_backdrop.h"
 
 #include <array>
@@ -87,6 +88,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   const FieldOverrideScope overrides(
       core, std::span(fieldOverrides).first(fieldOverrides.size() - (firstBootLoad ? 1u : 0u)));
   const FieldOverrideScope hudOverrides(core, HudAnchor::bindings());
+  const FieldOverrideScope maskDropOverrides(core, MaskDrop::bindings());
   const FieldOverrideScope saveListOverrides(core, save::SaveLists::bindings());
   const FieldOverrideScope continueOverrides(core, save::TitleContinue::bindings());
   const FieldOverrideScope titleMenuOverrides(core, ui::TitleMenu::bindings());
