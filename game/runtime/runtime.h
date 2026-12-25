@@ -20,6 +20,10 @@ namespace ctr {
 // own libgpu-timeout and CD leaves, and the frame driver that owns every dispatch after boot.
 class Runtime final : public psx::game::GameRuntime {
 public:
+  // The game scans 216 lines, 12 below the television's first.
+  psx::present::VisibleLines visibleLines() const override {
+    return {.top = 12, .count = 216};
+  }
   Runtime();
 
   void registerOverrides(Game &game) override;
