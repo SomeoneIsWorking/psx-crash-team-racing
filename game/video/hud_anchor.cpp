@@ -18,14 +18,15 @@
 #include <cstdlib>
 #include <lucent/log.h>
 #include <optional>
+#include <span>
 #include <utility>
 #include <vector>
 
 namespace ctr {
 namespace {
 
-// One element: a drawer, or a shared drawer only when UI_RenderFrame_Racing calls it directly; a group's lead sets the
-// shift its instance takes.
+// One element: a drawer, or a shared drawer only when a race frame (UI_RenderFrame_Racing or _CrystChall) calls it
+// directly; a group's lead sets the shift its instance takes.
 struct Element {
   uint32_t address = 0;
   const char *name = nullptr;
@@ -49,6 +50,9 @@ constexpr std::array kElements{
     Element{.address = native::kUiDrawNumTimebox, .name = "HUD UI_DrawNumTimebox"},
     Element{.address = native::kUiDrawNumRelic, .name = "HUD UI_DrawNumRelic", .group = HudAnchor::Group::Relic},
     Element{.address = native::kUiDrawNumTrophy, .name = "HUD UI_DrawNumTrophy", .group = HudAnchor::Group::Trophy},
+    Element{.address = native::kUiDrawLimitClock, .name = "HUD UI_DrawLimitClock", .row = psx::present::HudRow::Top},
+    Element{.address = native::kUiDrawNumCrystal, .name = "HUD UI_DrawNumCrystal", .group = HudAnchor::Group::Crystal},
+    Element{.address = native::kUiDrawBattleScores, .name = "HUD UI_DrawBattleScores"},
     Element{.address = native::kUiDrawSpeedNeedle, .name = "HUD UI_DrawSpeedNeedle"},
     Element{.address = native::kUiDrawSpeedBg, .name = "HUD UI_DrawSpeedBG"},
     Element{.address = native::kUiJumpMeterDraw, .name = "HUD UI_JumpMeter_Draw"},
@@ -69,6 +73,7 @@ constexpr std::array<GroupInstance, static_cast<std::size_t>(HudAnchor::Group::C
     {.driverOffset = native::kDriverWumpaFruitOffset},
     {.rewardModel = native::kModelRelic},
     {.rewardModel = native::kModelTrophy},
+    {.rewardModel = native::kModelCrystal},
 }};
 
 bool isGroupInstance(Core &core, const GroupInstance &group, uint32_t tracker, uint32_t driver, uint32_t instance) {
@@ -95,7 +100,8 @@ HudAnchor &owner(Core &core) {
 
 bool calledFromRaceFrame(const Core &core) {
   const uint32_t caller = core.r[psx::cpu::kRa];
-  return caller >= native::kUiRenderFrameRacing && caller < native::kUiRenderFrameRacingEnd;
+  return (caller >= native::kUiRenderFrameRacing && caller < native::kUiRenderFrameRacingEnd) ||
+         (caller >= native::kUiRenderFrameCrystal && caller < native::kUiRenderFrameCrystalEnd);
 }
 
 template <std::size_t Index> void drawAnchored(Core *core) {
@@ -118,7 +124,39 @@ template <std::size_t Index> void drawAnchored(Core *core) {
                                      c.game->guestDisplay.plan().nativeExtent.width / 2,
                                      element.row);
   if constexpr (element.group.has_value()) {
+    if (*element.group == HudAnchor::Group::Wumpa && c.mem_r8(tracker + native::kTrackerPlayerCountOffset) > 1u) {
+      return; // its instance draws into a texture; drawSharedFruit moves the quads
+    }
     owner(c).shiftGroup(*element.group, driver, dx);
+  }
+}
+
+// The quads that show the shared fruit, each anchored like the count beside it: the last packets the call takes from
+// the pool. The draw environment before them takes more of it than its packet counts.
+void drawSharedFruit(Core *core) {
+  constexpr uint32_t kQuadBytes = 0x28u;
+  constexpr uint32_t kQuadWords = 9u;
+  constexpr uint32_t kTexturedQuad = 0x2Cu;
+  constexpr uint32_t kShapeMask = 0xFCu;
+  Core &c = *core;
+  const uint32_t tracker = c.mem_r32(native::kGameTrackerPointer);
+  const uint32_t cursor = c.mem_r32(tracker + native::kTrackerBackBufferOffset) + native::kBufferPrimCursorOffset;
+  const uint32_t first = c.mem_r32(cursor);
+  guest::callOriginalToReturn(c, native::kUiRenderFrameWumpa, "UI_RenderFrame_Wumpa3D_2P3P4P");
+  const uint32_t players = c.mem_r8(tracker + native::kTrackerPlayerCountOffset);
+  if (players > kFullWidthViews) {
+    return;
+  }
+  uint32_t end = c.mem_r32(cursor);
+  for (uint32_t player = 0; player < players && end >= first + kQuadBytes; ++player, end -= kQuadBytes) {
+    const uint32_t quad = end - kQuadBytes;
+    if (c.mem_r8(quad + 3u) != kQuadWords || (c.mem_r8(quad + 7u) & kShapeMask) != kTexturedQuad) {
+      return;
+    }
+    psx::present::anchorHudElement(c,
+                                   orderingTableHead(c, tracker),
+                                   {.first = quad, .end = end},
+                                   c.game->guestDisplay.plan().nativeExtent.width / 2);
   }
 }
 
@@ -127,8 +165,9 @@ void drawInstances(Core *core) {
 }
 
 template <std::size_t... Index> constexpr auto makeBindings(std::index_sequence<Index...>) {
-  return std::array<FieldOverrideBinding, sizeof...(Index) + 1>{
+  return std::array<FieldOverrideBinding, sizeof...(Index) + 2>{
       {{.address = kElements[Index].address, .name = kElements[Index].name, .function = drawAnchored<Index>}...,
+       {.address = native::kUiRenderFrameWumpa, .name = "HUD UI_RenderFrame_Wumpa3D", .function = drawSharedFruit},
        {.address = native::kRenderBucketExecute, .name = "HUD RenderBucket_Execute", .function = drawInstances}}};
 }
 
@@ -140,13 +179,27 @@ struct Target {
   int dx = 0;
 };
 
-// Its packets in the pool, [first, end), and their words as the sandboxed run drew them.
+// The words of its packets as the sandboxed run drew them.
 struct Drawn {
-  uint32_t first = 0;
-  uint32_t end = 0;
   int dx = 0;
   std::vector<uint32_t> words;
 };
+
+// Whether the packets at `address` are these, whatever they link to.
+bool holds(Core &core, uint32_t address, std::span<const uint32_t> words) {
+  uint32_t tag = 0; // the next packet's
+  for (uint32_t word = 0; word < words.size(); ++word) {
+    uint32_t differs = core.mem_r32(address + word * 4u) ^ words[word];
+    if (word == tag) {
+      tag += (words[word] >> kPacketCountShift) + 1u;
+      differs &= ~kPacketLinkMask;
+    }
+    if (differs != 0u) {
+      return false;
+    }
+  }
+  return true;
+}
 
 } // namespace
 
@@ -194,53 +247,47 @@ void HudAnchor::drawInstances(Core &core) {
     return;
   }
 
-  // The list again from the call's start with the GTE as the call found it, ended before and after each target, so
-  // the cursor between the stops bounds that instance's packets.
+  // Each target alone in a sandbox, with the GTE as the call found it: its packets there are the ones the call left
+  // somewhere in the pool.
   std::vector<Drawn> drawn;
   {
     psx::present::GuestRedraw redraw(core);
-    psx::present::writeGteControl(core.gte(), gte);
-    redraw.writeWord(primMem + native::kPrimMemCursorOffset, first);
-    const auto runTo = [&](uint32_t from, uint32_t to) {
-      const uint32_t stop = list + to * native::kRenderListEntryBytes;
-      const uint32_t header = core.mem_r32(stop);
-      redraw.writeWord(stop, 0u);
-      const std::array<uint32_t, 2> arguments{list + from * native::kRenderListEntryBytes, primMem};
+    for (const Target &target : targets) {
+      psx::present::writeGteControl(core.gte(), gte);
+      const uint32_t entry = list + target.entry * native::kRenderListEntryBytes;
+      const uint32_t next = core.mem_r32(entry + native::kRenderListEntryBytes);
+      redraw.writeWord(entry + native::kRenderListEntryBytes, 0u);
+      const uint32_t start = core.mem_r32(primMem + native::kPrimMemCursorOffset);
+      const std::array<uint32_t, 2> arguments{entry, primMem};
       if (!redraw.run(native::kRenderBucketExecute, arguments)) {
-        lucent::error("ctr-hud", "RenderBucket_Execute entries {}..{} did not draw in a redraw", from, to);
+        lucent::error("ctr-hud", "RenderBucket_Execute entry {} did not draw in a redraw", target.entry);
         std::abort();
       }
-      redraw.writeWord(stop, header);
-      return core.mem_r32(primMem + native::kPrimMemCursorOffset);
-    };
-    uint32_t from = 0;
-    for (const Target &target : targets) {
-      Drawn packets{.first = runTo(from, target.entry), .dx = target.dx};
-      packets.end = runTo(target.entry, target.entry + 1u);
-      for (uint32_t address = packets.first; address < packets.end; address += 4u) {
+      redraw.writeWord(entry + native::kRenderListEntryBytes, next);
+      Drawn packets{.dx = target.dx};
+      const uint32_t end = core.mem_r32(primMem + native::kPrimMemCursorOffset);
+      for (uint32_t address = start; address < end; address += 4u) {
         packets.words.push_back(core.mem_r32(address));
       }
-      drawn.push_back(std::move(packets));
-      from = target.entry + 1u;
+      if (!packets.words.empty()) {
+        drawn.push_back(std::move(packets));
+      }
     }
   }
 
   const uint32_t root = orderingTableHead(core, tracker);
+  const uint32_t poolEnd = core.mem_r32(primMem + native::kPrimMemCursorOffset);
   for (const Drawn &packets : drawn) {
-    for (uint32_t packet = packets.first; packet < packets.end;) {
-      const uint32_t tag = core.mem_r32(packet);
-      const uint32_t words = (tag >> kPacketCountShift) + 1u;
-      for (uint32_t word = 0; word < words; ++word) {
-        const uint32_t mask = word == 0u ? ~kPacketLinkMask : ~0u;
-        const uint32_t retail = core.mem_r32(packet + word * 4u);
-        if (((retail ^ packets.words[(packet - packets.first) / 4u + word]) & mask) != 0u) {
-          lucent::error("ctr-hud", "HUD instance packet 0x{:08X} differs from its redraw at word {}", packet, word);
-          std::abort();
-        }
-      }
-      packet += words * 4u;
+    const uint32_t bytes = static_cast<uint32_t>(packets.words.size()) * 4u;
+    uint32_t packet = first;
+    while (packet + bytes <= poolEnd && !holds(core, packet, packets.words)) {
+      packet += ((core.mem_r32(packet) >> kPacketCountShift) + 1u) * 4u;
     }
-    psx::present::moveHudElement(core, root, {.first = packets.first, .end = packets.end}, packets.dx);
+    if (packet + bytes > poolEnd) {
+      lucent::warn("ctr-hud", "a HUD instance's packets are not in the pool; it stays at its 4:3 place");
+      continue;
+    }
+    psx::present::moveHudElement(core, root, {.first = packet, .end = packet + bytes}, packets.dx);
   }
 }
 

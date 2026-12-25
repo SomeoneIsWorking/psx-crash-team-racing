@@ -49,6 +49,7 @@ add_library(
   game/boot/startup_resource_pump.cpp
   game/debug/debug_menu.cpp
   game/debug/level_warp.cpp
+  game/debug/race_setup.cpp
   game/disc/async_disc_owner.cpp
   game/disc/overlay_image_owner.cpp
   game/execution/guest_turns.cpp
@@ -80,7 +81,7 @@ add_library(
   game/ui/prompt_words.cpp
   game/ui/title_menu.cpp
   game/video/hud_anchor.cpp
-  game/video/level_draw_margins.cpp
+  game/video/view_margins.cpp
   game/video/pause_backdrop.cpp
   game/video/presentation_owner.cpp
   game/video/projection_owner.cpp

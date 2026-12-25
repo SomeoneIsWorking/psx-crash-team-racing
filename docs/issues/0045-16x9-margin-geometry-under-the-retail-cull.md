@@ -1,7 +1,7 @@
 ---
 id: 45
 title: At 16:9 the margins lose geometry the retail cull leaves out
-status: open
+status: resolved
 state_items: S006
 tags: widescreen,race,culling
 created: 2026-10-29
@@ -41,3 +41,10 @@ in the right margin and the sky shows through it as a plain pink patch.
 Two people, one view above the other: `LevelDrawMargins` now owns overlay 227's `DrawLevelOvr2P` too, and the margins of both views fill in Crash Cove and
 Coco Park. What the block lists leave out is the same as with one view: near a wall a black or sky-coloured corner shows for a moment
 (Crash Cove, the bend after the start). Three and four views keep their 4:3 quarters, with black beside them.
+
+## Fixed 2026-12-25
+Cause: only the level's and the sky's draw had a wide run, and it took retail's block lists; objects, tyres, shadows, particles and
+weather had none. `ViewMargins` (`game/video/view_margins.*`) replaces `LevelDrawMargins`: the whole stretch of
+`MainFrame_RenderFrame` that draws the world, from the frustum's build on, runs once in a sandbox with the views as wide as the
+picture, and what only that run drew goes into retail's place in the order as packets seen in the margins alone. Retail's own run,
+its lists, time and memory are as before. One view or two; three and four keep their 4:3 quarters.

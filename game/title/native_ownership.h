@@ -77,6 +77,11 @@ inline constexpr uint32_t kFrameDrawEnd = 0x80037854u;
 // RefreshCard_Entry 0x80047D64, which polls card events and draws nothing.
 inline constexpr uint32_t kFrameCardPoll = 0x800377A4u;
 inline constexpr uint32_t kFrameCardPollEnd = 0x800377C8u;
+// Its stretches that draw the world: from the build of each view's frustum (RainLogic) to the HUD, and from the HUD's
+// end to the card poll. Block starts.
+inline constexpr uint32_t kFrameViewsStart = 0x800362CCu;
+inline constexpr uint32_t kFrameHudStart = 0x80036570u;
+inline constexpr uint32_t kFrameHudEnd = 0x8003683Cu;
 inline constexpr uint32_t kGameTrackerPointer = 0x8008D2ACu;
 inline constexpr uint32_t kGamepadsPointer = 0x8008D2B0u;
 // The game tracker is static; sdata->gGT names it.
@@ -88,10 +93,13 @@ inline constexpr uint32_t kOrderingTableHeadOffset = 0xFFCu;
 inline constexpr uint32_t kTrackerPushBufferOffset = 0x168u;
 inline constexpr uint32_t kPushBufferStride = 0x110u;
 inline constexpr uint32_t kPushBufferCount = 4u;
+// renderFlags: DRAW_LEVEL and RENDER_BUCKET, the level and the objects in it.
+inline constexpr uint32_t kTrackerRenderFlagsOffset = 0x256Cu;
+inline constexpr uint32_t kRenderWorldFlags = 0x21u;
 // JitPools.instance: taken list first +0xC, maxItems +0x18, itemSize +0x1C, ptrPoolData +0x24.
 inline constexpr uint32_t kTrackerInstancePoolOffset = 0x18F8u;
-// pushBuffer_UI.ptrOT, the HUD's ordering table over the whole screen; WindowDivsionLines puts the bars between the views
-// in its bucket 3, after the bucket that sets the drawing area.
+// pushBuffer_UI.ptrOT, the HUD's ordering table over the whole screen; WindowDivsionLines puts the bars between the
+// views in its bucket 3, after the bucket that sets the drawing area.
 inline constexpr uint32_t kTrackerHudOrderingTableOffset = 0x147Cu;
 inline constexpr uint32_t kSplitBarBucket = 3u;
 // numPlyrCurrGame: the people in this race, one view each.
@@ -170,18 +178,6 @@ inline constexpr uint32_t kViewRectXOffset = 0x1Cu;
 inline constexpr uint32_t kViewPitchOffset = 0x6u;
 inline constexpr uint32_t kViewRollOffset = 0xAu;
 
-// DrawLevelOvr1P, overlay 226's 1P level renderer: OFX and its packed clip window both come from the view's rect
-// (w, h); a polygon wholly left of column 0 or at or right of column w is rejected. a1 = view, a3 = primitive memory.
-inline constexpr uint32_t kLevelDraw1P = 0x800A0CBCu;
-inline constexpr std::string_view kLevelDraw1PImage = "BF0226";
-// DrawLevelOvr2P stands at the same address in overlay 227: one call draws both halves, a1 = the first of their views.
-inline constexpr std::string_view kLevelDraw2PImage = "BF0227";
-inline constexpr uint32_t kViewArgumentRegister = 5u;
-inline constexpr uint32_t kPrimMemArgumentRegister = 7u;
-// DrawSky_Full(skybox, view, primitive memory): the four eighths of the sky round the camera's heading. The same packed
-// window rejects its triangles; OFX is the one the frame published.
-inline constexpr uint32_t kSkyDraw = 0x80069BB0u;
-inline constexpr uint32_t kSkyPrimMemArgumentRegister = 6u;
 // CAM_SkyboxGlow(bands, view, primitive memory, bucket): the level's three gradient bands (level +0x48) from column 0
 // to the view's width. A band holds the rows over the horizon it runs from and to (s16) and the colour of each (RGB).
 inline constexpr uint32_t kSkyGlowDraw = 0x800175CCu;
@@ -195,10 +191,14 @@ inline constexpr uint32_t kTrackerLevelPointerOffset = 0x160u;
 inline constexpr uint32_t kLevelGlowClearColourOffset = 0x168u;
 // PrimMem: the allocation cursor; packets lie end to end below it.
 inline constexpr uint32_t kPrimMemCursorOffset = 0xCu;
-inline constexpr uint32_t kPrimMemGuardEndOffset = 0x10u;
+inline constexpr uint32_t kPrimMemEndOffset = 0x8u;
+// The packet memory in the buffer this frame is drawn into.
+inline constexpr uint32_t kBackBufferPrimMemOffset = 0x74u;
 // The view's ordering table (pushBuffer.ptrOT), 0x400 entries.
 inline constexpr uint32_t kViewOrderingTableOffset = 0xF4u;
 inline constexpr uint32_t kOrderingTableEntries = 0x400u;
+// The HUD's table lies right below the last view's, six entries.
+inline constexpr uint32_t kHudTableBytes = 0x18u;
 
 inline constexpr uint32_t kVSync = 0x80075350u;
 inline constexpr uint32_t kVSyncEnd = 0x80075560u;
@@ -256,6 +256,10 @@ inline constexpr uint32_t kUiDrawNumTimebox = 0x80050E6Cu;
 // UI_RenderFrame_AdvHub's counters, each beside its HUD instance.
 inline constexpr uint32_t kUiDrawNumRelic = 0x80050F18u;
 inline constexpr uint32_t kUiDrawNumTrophy = 0x80051070u;
+// UI_RenderFrame_CrystChall's, and a battle's lives or points.
+inline constexpr uint32_t kUiDrawLimitClock = 0x8004F894u;
+inline constexpr uint32_t kUiDrawNumCrystal = 0x8005111Cu;
+inline constexpr uint32_t kUiDrawBattleScores = 0x80050654u;
 inline constexpr uint32_t kUiDrawSpeedNeedle = 0x800511C0u;
 inline constexpr uint32_t kUiDrawSpeedBg = 0x800516ACu;
 inline constexpr uint32_t kUiJumpMeterDraw = 0x80051E24u;
@@ -264,6 +268,12 @@ inline constexpr uint32_t kUiDrawRankedDrivers = 0x800524C4u;
 inline constexpr uint32_t kUiRenderFrameRacing = 0x80052F98u;
 // UI_RenderFrame_AdvHub, the next function.
 inline constexpr uint32_t kUiRenderFrameRacingEnd = 0x80054298u;
+// UI_RenderFrame_CrystChall and the function after it.
+inline constexpr uint32_t kUiRenderFrameCrystal = 0x8005435Cu;
+inline constexpr uint32_t kUiRenderFrameCrystalEnd = 0x8005465Cu;
+// UI_RenderFrame_Wumpa3D_2P3P4P(tracker): with two or more views the wumpa fruit is drawn once into a texture, and this
+// puts one textured quad of it beside each player's count.
+inline constexpr uint32_t kUiRenderFrameWumpa = 0x8005465Cu;
 
 // RenderBucket_Execute(list, primMem): every queued instance drawn in list order, each one's packets contiguous.
 inline constexpr uint32_t kRenderBucketExecute = 0x8006AAA8u;
@@ -277,6 +287,7 @@ inline constexpr uint32_t kDriverWumpaFruitOffset = 0x49Cu;
 // ticks with UI_ThTick_Reward.
 inline constexpr uint32_t kUiThTickReward = 0x8004C850u;
 inline constexpr uint32_t kTrackerModelsOffset = 0x2160u;
+inline constexpr uint32_t kModelCrystal = 0x60u;
 inline constexpr uint32_t kModelRelic = 0x61u;
 inline constexpr uint32_t kModelTrophy = 0x62u;
 inline constexpr uint32_t kInstanceModelOffset = 0x18u;
@@ -318,6 +329,43 @@ inline constexpr uint32_t kGameModeAdventureArena = 0x100000u;
 inline constexpr uint32_t kGameModeArcade = 0x400000u;
 inline constexpr uint32_t kGameModeAdventureCup = 0x10000000u;
 inline constexpr uint32_t kGameMode2CupAnyKind = 0x10u;
+inline constexpr uint32_t kGameModeRelicRace = 0x4000000u;
+inline constexpr uint32_t kGameModeCrystalChallenge = 0x8000000u;
+inline constexpr uint32_t kGameModeBossRace = 0x80000000u;
+// A battle ends at a number of points, lives or minutes.
+inline constexpr uint32_t kGameModeLifeLimit = 0x8000u;
+inline constexpr uint32_t kGameModeBattleLimits = 0x1C000u;
+inline constexpr uint32_t kGameMode2TokenRace = 0x8u;
+// What the menus leave in the tracker for the next load: how many play, laps, a timed mode's fields, the battle's
+// setup (its life limit first), the cup (its number, the race in it, eight scores), the track and the boss.
+inline constexpr uint32_t kTrackerNextPlayerCountOffset = 0x1CA9u;
+inline constexpr uint32_t kTrackerLapCountOffset = 0x1D33u;
+inline constexpr uint32_t kTrackerEventTimeOffset = 0x1D84u;
+inline constexpr uint32_t kEventTimeThreeMinutes = 0x2A300u;
+inline constexpr uint32_t kTrackerBattleSetupOffset = 0x1D88u;
+inline constexpr uint32_t kBattleWeaponsOffset = 0x18u;
+inline constexpr uint32_t kBattleDefaultWeapons = 0x34DEu;
+inline constexpr uint32_t kBattleTeamsOffset = 0x1Cu;
+inline constexpr uint32_t kBattleTeamFlagsOffset = 0x50u;
+inline constexpr uint32_t kBattleTeamCountOffset = 0x54u;
+inline constexpr uint32_t kBattleWeaponCountOffset = 0x68u;
+inline constexpr uint32_t kBattleWeaponListOffset = 0x6Cu;
+inline constexpr uint32_t kTrackerCupOffset = 0x1E58u;
+inline constexpr uint32_t kCupWords = 10u;
+inline constexpr uint32_t kTrackerCurrentLevelOffset = 0x1EB0u;
+inline constexpr uint32_t kTrackerBossIdOffset = 0x1EB8u;
+inline constexpr uint32_t kLastArenaLevel = 0x18u;
+// The level's checkpoints along the middle of the track: a position (three s16), the distance to the finish and the
+// next one's index.
+inline constexpr uint32_t kLevelCheckpointCountOffset = 0x148u;
+inline constexpr uint32_t kLevelCheckpointsOffset = 0x14Cu;
+inline constexpr uint32_t kCheckpointBytes = 0xCu;
+inline constexpr uint32_t kCheckpointNextOffset = 0x8u;
+// Driver: its place and the one a frame before (three words, 1/256 units), the heading it is drawn with and moves by.
+inline constexpr uint32_t kDriverPositionOffset = 0x2D4u;
+inline constexpr uint32_t kDriverPreviousPositionOffset = 0x2E0u;
+inline constexpr uint32_t kDriverHeadingOffset = 0x2EEu;
+inline constexpr uint32_t kDriverMoveHeadingOffset = 0x39Au;
 // VehBirth_TeleportSelf starts the kart in front of the hub's boss garage and clears the bit; without it a kart that
 // comes from a track starts at that track's warp pad, and one the hub does not have leaves it off the map.
 inline constexpr uint32_t kGameMode2SpawnAtBoss = 0x1u;

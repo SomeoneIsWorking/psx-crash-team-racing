@@ -6,7 +6,7 @@ symptom: the top counter row sits inside the 4:3 columns while the hub map besid
 state_items: [S006]
 tags: widescreen, hud, adventure
 created: 2026-12-05
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # At 16:9 the adventure hub's relic, key and trophy counters keep their 4:3 places
@@ -41,3 +41,9 @@ At 4:3 the key spans the centre column and its number stands right of it (the pa
 so the number alone counted as a right-hand element and took the key with it. psxport plan 0270 keeps an element across
 the centre in the centre, so `HudAnchor` no longer moves the key and its number. Seen at 16:9: relic at the left edge,
 key in the centre, trophy at the right edge; 4:3 looks the same as before.
+
+## 2026-12-25: crystal challenges, battles and two players
+The crystal challenge's clock and crystal count and a battle's life counters stood at their 4:3 places: `HudAnchor` now has
+`UI_DrawLimitClock`, `UI_DrawNumCrystal` and `UI_DrawBattleScores`. With two players the wumpa fruit was missing beside its
+count: it is drawn once into a texture that `UI_RenderFrame_Wumpa3D_2P3P4P` `0x8005465C` shows as a quad per player, and
+moving the model took it out of the texture. Now the quads move and the model stays.

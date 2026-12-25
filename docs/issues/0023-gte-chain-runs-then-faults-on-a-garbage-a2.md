@@ -1,12 +1,12 @@
 ---
 id: 23
 title: GTE chain reaches a corrupt descriptor pair before an unmapped read
-status: open
+status: resolved
 symptom: lw v1,0x74(a2) at 0x8006AB00 reads through corrupt a2=0x0CC22321
 state_items: S003,S005,S009
 tags: gte,frontier,data-fault
 created: 2026-08-28
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 
 ## Observed boundary
@@ -148,3 +148,9 @@ reproducing on the current executor rather than as fixed.
 ## Transcripts (2026-12-05)
 The PSX session transcripts name `0x8006AB00`/`0x0CC22321` only in the original Lightrec-era reports; no agent reported a
 fix or a reproduction on the current executor, and the user never mentioned it. Stays open.
+
+## Closed 2026-12-25: does not reproduce, and play cannot reach it
+The consumer is `RenderBucket_Execute`. Its list is written, with its zero end, by `RenderBucket_QueueLevInstances` and
+`QueueNonLevInstances` in the same frame before it, under the same render flag, so it reads an unwritten list only when a frame
+is cut off midway, which the interrupt faults of the Lightrec builds did. On the current executor the attract mode ran 32,000
+frames, past field 29,033 where the fault stood, and the pair at `0x8010B2D4` holds other data.

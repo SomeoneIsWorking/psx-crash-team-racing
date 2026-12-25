@@ -1,12 +1,12 @@
 ---
 id: 32
 title: The content bounding the right margin is 14,822 untouched 2D primitives, and one class got NARROWER
-status: open
+status: resolved
 symptom: The 16:9 leg draws 719 of 960 columns; the 241-column right margin is 0/173,520 non-black
 state_items: S005, S006
 tags: ctr,widescreen,gp0,census
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-25
 ---
 
 ## What the state said, and what it did not name
@@ -134,3 +134,6 @@ Each of these would make finding 1 wrong, and each is a measurement rather than 
 ## Transcripts (2026-12-05)
 No session after the 2026-09-29 census returns to this issue. The user reported on 2026-12-05 that CTR showed no
 widening when played (CTR, C-12 and Toy Story 2 showed no widening or interpolation when last played, issue 0047). Stays open.
+
+## Closed 2026-12-25
+The margins are drawn by a run of the frame's world as wide as the picture (`ViewMargins`, issue 0045).

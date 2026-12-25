@@ -11,6 +11,7 @@
 #include "ui/prompt_icons.h"
 #include "ui/prompt_words.h"
 #include "video/scene_cut.h"
+#include "video/view_margins.h"
 
 class Core;
 
@@ -25,6 +26,8 @@ public:
   DiscReadOwner discRead;
   // The 60 fps in-betweens, sampled at each RenderFrame entry.
   DrawReplay drawReplay;
+  // What the world shows in a wide picture's margins, of the frame or the in-between being drawn.
+  ViewMargins viewMargins;
   // Saves: the hub autosave, the save lists and the main menu's CONTINUE.
   save::AdventureAutosave autosave;
   save::SaveLists saveLists;

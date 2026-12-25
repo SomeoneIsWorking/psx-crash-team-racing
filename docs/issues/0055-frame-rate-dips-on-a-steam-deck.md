@@ -5,7 +5,7 @@ status: open
 symptom: the frame rate drops a lot in the character selection and while racing on a Steam Deck
 tags: performance
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # 0055 — The frame rate dips on a Steam Deck
@@ -21,5 +21,13 @@ Most guest code of a race ran on the interpreter: blocks that branch onto a dela
 | race, start | 57 | 67 |
 | race, later | 76 | 85 |
 
-The game needs 30. Not measured: the Deck itself, or the Ally held to the Deck's power. What is left is mostly guest
-stores (about 20%), and blocks translated again after their code was replaced (137,000 translations over a race).
+The game needs 30. Not measured: the Deck itself, or the Ally held to the Deck's power.
+
+2026-12-25: at 16:9 and 60 fps the world is drawn four times per logic frame (the frame and its margins, the in-between and
+its margins). Two costs beside it are gone: the packet pool and draw lists are put back by one copy instead of store by
+store, and a HUD model that moves to the picture's edge is drawn again alone, not with every queued model. 400 frames of a
+race: 61.5 G instructions before, 60.0 G after.
+
+What is left is spread evenly: guest stores (about 20%), block entry (13%), the recompiled code (18%). Translation does not
+show. The next large part would be the in-between's 4:3 pass (about 15%), which its margin pass draws again; it needs every
+2D drawer to stand right in the widened pass first.

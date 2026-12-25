@@ -13,7 +13,6 @@
 #include "game_runtime.h"
 #include "load/load_trace.h"
 #include "video/hud_anchor.h"
-#include "video/level_draw_margins.h"
 #include "video/presentation_owner.h"
 #include "video/projection_owner.h"
 #include "video/race_flag_draw.h"
@@ -54,6 +53,7 @@ public:
 
   // Arms a track or adventure hub arrival; the next field raises it through the guest's own level-load request.
   std::string armWarp(uint32_t level);
+  std::string armRace(const RaceSetup &race);
   std::string armHubLink(uint32_t link, bool thenSwap);
   std::string armHubSwap();
 
@@ -68,9 +68,6 @@ private:
   static void onFrameTiming(Core *core);
   static void onProjectionProducer(Core *core);
   static void onRaceFlagDraw(Core *core);
-  static void onLevelDraw1P(Core *core);
-  static void onLevelDraw2P(Core *core);
-  static void onSkyDraw(Core *core);
   static void onSkyGlowDraw(Core *core);
   static void onDmaCallbackRegistration(Core *core);
 
@@ -78,6 +75,8 @@ private:
   // execution reaches that address (RenderFrame's entry, where the draw replay samples).
   // The owed continuation; a guest turn it ran is the field's.
   std::optional<psx::cpu::ExecutionResult> resumeOwedContinuation(Core &core);
+  // MainFrame_RenderFrame from its entry, the margins' run of its world inside it where the picture is wide.
+  psx::cpu::ExecutionResult drawFrame(Core &core);
   // The frame driver's display field: the clock's advance with its VBlank and DrawSync callbacks, the pad and the SPU.
   void deliverFields(Core &core, bool displayed);
   // RenderFrame reached its suffix: fields until the suffix's wait holds no more, then the suffix and its DrawOTag.
@@ -94,7 +93,6 @@ private:
   FrameCallbackOwner frameCallbacks_;
   ProjectionOwner projection_;
   RaceFlagDraw raceFlag_;
-  LevelDrawMargins levelDraw_;
   SkyGlowMargins skyGlow_;
   SplitScreenBars splitBars_;
   HudAnchor hud_;

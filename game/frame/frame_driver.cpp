@@ -63,7 +63,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 19> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 16> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -74,9 +74,6 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kProjectionProducer, "projection owner", onProjectionProducer},
       {native::kRaceFlagDraw, "race flag draw owner", onRaceFlagDraw},
       {native::kDmaCallback, "DMA callback registration owner", onDmaCallbackRegistration},
-      {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
-      {native::kLevelDraw1P, "2P level draw margin owner", onLevelDraw2P, native::kLevelDraw2PImage},
-      {native::kSkyDraw, "sky draw margin owner", onSkyDraw},
       {native::kSkyGlowDraw, "sky glow margin owner", onSkyGlowDraw},
       {native::kPauseScreenshot, "pause backdrop owner", savePauseBackdrop},
       {native::kCutsceneUseOpcode, "crate logo skip", CrateLogoSkip::useOpcode, native::kCutsceneImage},
@@ -131,7 +128,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     execution = dispatchField(core, native::kFrameLoopResume, native::kFrameOwner);
     if (execution->reason == psx::cpu::ExecutionExitReason::GuestReturn) {
       session(core).drawReplay.frame().beforeDraw(core);
-      execution = dispatchField(core, native::kFrameOwner);
+      execution = drawFrame(core);
     }
   }
   if (field_.pending(core) || (execution && execution->reason == psx::cpu::ExecutionExitReason::FrameBoundary)) {
@@ -140,6 +137,18 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   }
 
   refuseUnfinishedField(core, frame, execution);
+}
+
+psx::cpu::ExecutionResult FrameDriver::drawFrame(Core &core) {
+  if (!ViewMargins::widens(core)) {
+    return dispatchField(core, native::kFrameOwner);
+  }
+  const auto started = dispatchField(core, native::kFrameOwner, native::kFrameViewsStart);
+  if (started.reason != psx::cpu::ExecutionExitReason::GuestReturn) {
+    return started;
+  }
+  session(core).viewMargins.capture(core);
+  return dispatchField(core, native::kFrameViewsStart);
 }
 
 // The continuation ladder; only one continuation can be owed at a time.
@@ -284,6 +293,10 @@ std::string FrameDriver::armWarp(uint32_t level) {
   return warp_.arm(level);
 }
 
+std::string FrameDriver::armRace(const RaceSetup &race) {
+  return warp_.armRace(race);
+}
+
 std::string FrameDriver::armHubLink(uint32_t link, bool thenSwap) {
   return warp_.armHubLink(link, thenSwap);
 }
@@ -323,6 +336,7 @@ void FrameDriver::onDmaCallbackRegistration(Core *core) {
 void FrameDriver::onFrameTiming(Core *core) {
   FrameDriver &driver = core->game->frameDriverAs<FrameDriver>();
   if (core->r[31] == native::kFrameTimingReturn) {
+    session(*core).viewMargins.insert(*core);
     driver.frameSuffix_.completeFieldTiming(*core);
     // The suffix's wait takes interrupts, which no override can: the driver closes the frame once the turn ends.
     driver.field_.request(*core);
@@ -341,18 +355,6 @@ void FrameDriver::onProjectionProducer(Core *core) {
 
 void FrameDriver::onRaceFlagDraw(Core *core) {
   core->game->frameDriverAs<FrameDriver>().raceFlag_.draw(*core);
-}
-
-void FrameDriver::onLevelDraw1P(Core *core) {
-  core->game->frameDriverAs<FrameDriver>().levelDraw_.draw(*core);
-}
-
-void FrameDriver::onLevelDraw2P(Core *core) {
-  core->game->frameDriverAs<FrameDriver>().levelDraw_.drawSplit(*core);
-}
-
-void FrameDriver::onSkyDraw(Core *core) {
-  core->game->frameDriverAs<FrameDriver>().levelDraw_.drawSky(*core);
 }
 
 void FrameDriver::onSkyGlowDraw(Core *core) {
