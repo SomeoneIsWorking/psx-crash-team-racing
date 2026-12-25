@@ -48,6 +48,28 @@ bool FrameDriver::atRest(Core &core) const {
          !frameSuffix_.isPending();
 }
 
+namespace {
+
+// One step for psxport's cost meter, however the step ends.
+class MeteredFrame {
+public:
+  explicit MeteredFrame(GpuPerf &perf) : perf_(perf) {
+    perf_.frameBegin();
+    perf_.phaseBegin(GpuPerf::Phase::GameLogic);
+  }
+  ~MeteredFrame() {
+    perf_.phaseEnd(GpuPerf::Phase::GameLogic);
+    perf_.frameEnd();
+  }
+  MeteredFrame(const MeteredFrame &) = delete;
+  MeteredFrame &operator=(const MeteredFrame &) = delete;
+
+private:
+  GpuPerf &perf_;
+};
+
+} // namespace
+
 void FrameDriver::stepFrame(Core &core, uint32_t frame) {
   if (!core.game) {
     lucent::error("ctr-frame", "frame {} has no bound Game", frame);
@@ -58,6 +80,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     std::abort();
   }
   lastFrame_ = frame;
+  const MeteredFrame metered(core.game->perf);
   budgetExitsThisField_ = 0;
   // The widening plan is resolved from the guest's own published view in ProjectionOwner::publish.
   projection_.setPlanSource([this](Core &projectionCore, const GuestViewProjection &view) {
