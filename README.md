@@ -10,6 +10,7 @@ Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 - **60 fps.** The original runs at 30; the frames in between are drawn from the game's own movement.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **Quick save and quick load** in play, with F5 and F9.
+- **Two to four players.** Each has their own controller, and one can take the keyboard.
 - **Your own buttons on screen.** The game's button pictures show the key or controller button you have set.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **Autosave and Continue.** Adventure mode saves by itself each time you come back to the open world, and Continue at
@@ -77,11 +78,11 @@ Pictures in widescreen with the resolution raised.
 
 ## Known problems
 
-In v0.4.0, the current release:
+In v0.5.0, the current release:
 
 - **Only a small part has been played.** Single-player Arcade races and Time Trial load and can be driven, and
   Adventure mode reaches its first area. No championship or adventure has been finished in this port yet.
-- **A second controller probably does not work yet**, so expect single player only.
+- **Playing with several controllers has been tried only with simulated ones**, not with real ones.
 - In widescreen, some scenery at the left and right edges is missing when a wall is close, for example at the first
   corner of Cortex Castle. Setting the picture to 4:3 avoids it.
 - The touch controls have been tried only on a PC, not on a real touch screen.
