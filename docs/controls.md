@@ -77,10 +77,14 @@ A stick stands where the left thumb lands and steers. Around the right thumb:
 The controls stand in the margins beside the 4:3 picture of a wide phone, and the game's gauges stay at their 4:3 place while the controls
 show, so neither covers the other.
 
-## Two players
+## Two players and more
 
-The port answers for one controller port. A second controller adds to the first player's kart, and a second keyboard player gets nothing.
-Races for two to four wait for the ports themselves, not for keys.
+Up to four people race and battle, each with a controller, on a split screen. The first controller plays as player 1 together with the keyboard;
+every further one joins as the next player with its first press of a button, and the main menu offers the races there are controllers for. The
+triggers drive and brake for every player.
+
+With "Keyboard plays with: Nobody" on the Controls page, the keyboard (and the touch buttons) is player 1 alone and the controllers are
+players 2 to 4, so two people need one controller. Two people on one keyboard are not offered.
 
 ## The game's prompts
 

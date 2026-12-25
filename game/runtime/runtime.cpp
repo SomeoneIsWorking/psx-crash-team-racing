@@ -91,6 +91,14 @@ psx::input::PadPacket Runtime::padAnswer(Core &core, const psx::input::PadPacket
   return session(core).driveKeys.answer(core, packet);
 }
 
+bool Runtime::keyboardPlaysAlone() const {
+  return ui::GameOptions::keyboardPlaysAlone();
+}
+
+std::uint16_t Runtime::playerButtons(Core &core, std::uint32_t port, std::uint16_t mask) {
+  return session(core).driveKeys.buttons(core, port, mask);
+}
+
 std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core &core) const {
   return session(core).promptIcons.fonts(core);
 }

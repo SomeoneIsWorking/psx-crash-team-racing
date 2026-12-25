@@ -5,6 +5,7 @@
 #include "pad_delivery.h"
 #include "touch_layout.h"
 
+#include <array>
 #include <cstdint>
 
 class Core;
@@ -27,11 +28,16 @@ class DriveKeys {
 public:
   // Port 1's packet with the two keys as the buttons they are now; the controller port sends the same.
   psx::input::PadPacket answer(Core &core, const psx::input::PadPacket &packet);
+  // The same for one player's active-low buttons, asked once a pad frame; port 0 is player 1.
+  std::uint16_t buttons(Core &core, std::uint32_t port, std::uint16_t mask);
 
 private:
-  // Active high. Held when a menu came up over the race: they move nothing in it until pressed again.
-  std::uint16_t hidden_ = 0;
-  bool driving_ = false;
+  struct Player {
+    // Active high. Held when a menu came up over the race: they move nothing in it until pressed again.
+    std::uint16_t hidden = 0;
+    bool driving = false;
+  };
+  std::array<Player, psx::input::kMaxPadPorts> players_;
 };
 
 } // namespace ctr::input

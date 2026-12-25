@@ -22,18 +22,21 @@ psx::config::Var<long> cvEffects("PSXPORT_CTR_EFFECTS_VOLUME", 85, psx::config::
 psx::config::Var<long> cvMusic("PSXPORT_CTR_MUSIC_VOLUME", 70, psx::config::kSaved);
 psx::config::Var<long> cvVoice("PSXPORT_CTR_VOICE_VOLUME", 100, psx::config::kSaved);
 psx::config::Var<long> cvSpeakers("PSXPORT_CTR_SPEAKERS", 0, psx::config::kSaved);
-const psx::config::Registration kRegistration{cvEffects, cvMusic, cvVoice, cvSpeakers};
+psx::config::Var<long> cvKeyboardPlayer("PSXPORT_CTR_KEYBOARD_PLAYER", 0, psx::config::kSaved);
+const psx::config::Registration kRegistration{cvEffects, cvMusic, cvVoice, cvSpeakers, cvKeyboardPlayer};
 
 constexpr psx::config::SteppedRange kPercent{.min = 0, .max = 100, .step = 5};
 constexpr std::array<const char *, 2> kSpeakers{"Stereo", "Mono"};
+constexpr std::array<const char *, 2> kKeyboardPlayers{"The first controller", "Nobody"};
 constexpr long kMono = 1;
 constexpr long kLoudest = 255;
 
 // The volumes stand in the game's channel order.
 constexpr std::size_t kVolumes = 3;
+constexpr std::size_t kSpeakersRow = kVolumes;
 constexpr std::array<uint32_t, kVolumes> kVolumeAddresses{
     native::kVolumeEffects, native::kVolumeMusic, native::kVolumeVoice};
-const std::array<psx::game::TitleIntSetting, kVolumes + 1> kSettings{{
+const std::array<psx::game::TitleIntSetting, kVolumes + 2> kSettings{{
     {.id = "effects_volume", .label = "Effects", .unit = "%", .var = &cvEffects, .range = kPercent},
     {.id = "music_volume", .label = "Music", .unit = "%", .var = &cvMusic, .range = kPercent},
     {.id = "voice_volume", .label = "Voices", .unit = "%", .var = &cvVoice, .range = kPercent},
@@ -43,6 +46,12 @@ const std::array<psx::game::TitleIntSetting, kVolumes + 1> kSettings{{
      .var = &cvSpeakers,
      .range = {.min = 0, .max = kMono, .step = 1},
      .labels = kSpeakers},
+    {.id = "keyboard_player",
+     .label = "Keyboard plays with",
+     .unit = "",
+     .var = &cvKeyboardPlayer,
+     .range = {.min = 0, .max = 1, .step = 1},
+     .labels = kKeyboardPlayers},
 }};
 
 constexpr uint32_t kSampleFrames = 45u;
@@ -56,7 +65,7 @@ uint32_t wantedVolume(std::size_t channel) {
 }
 
 uint32_t wantedStereo() {
-  return chosen(kSettings.back()) == kMono ? 0u : 1u;
+  return chosen(kSettings.at(kSpeakersRow)) == kMono ? 0u : 1u;
 }
 
 // The game holds the volumes lower and will put its own copy of the old ones back.
@@ -84,6 +93,10 @@ std::span<const psx::game::TitleIntSetting> GameOptions::settings() {
   return kSettings;
 }
 
+bool GameOptions::keyboardPlaysAlone() {
+  return cvKeyboardPlayer.get() != 0;
+}
+
 // A player from before the settings file held these keeps what the save file has.
 void GameOptions::adoptSave(Core &core) {
   if (saveSeen_ || core.mem_r16(native::kOptionsLoaded) == 0u) {
@@ -104,7 +117,7 @@ void GameOptions::adoptSave(Core &core) {
     adopt(kSettings.at(channel), kPercent.clamp(percent));
   }
   const bool stereo = (core.mem_r8(native::kGameSave + native::kGameSaveStereo) & 1u) != 0u;
-  adopt(kSettings.back(), stereo ? 0 : kMono);
+  adopt(kSettings.at(kSpeakersRow), stereo ? 0 : kMono);
   if (adopted) {
     psx::config::save_settings();
   }
@@ -148,7 +161,7 @@ void GameOptions::onFieldStart(Core &core) {
   }
   if (core.mem_r8(native::kStereo) != wantedStereo()) {
     save::call(core, native::kSetStereo, "howl_ModeSet", wantedStereo());
-    lucent::info("ctr-options", "speakers: {}", kSettings.back().text());
+    lucent::info("ctr-options", "speakers: {}", kSettings.at(kSpeakersRow).text());
   }
   playSample(core);
   static_cast<R3000 &>(core) = resume;

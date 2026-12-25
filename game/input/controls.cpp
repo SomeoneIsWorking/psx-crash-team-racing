@@ -97,19 +97,19 @@ std::uint32_t touchButtonsShown(Core &core) {
   return core.mem_r16(core.r[psx::cpu::kGp] + native::kMaskHintActiveGpOffset) != 0u ? race | bit(Skip) : race;
 }
 
-PadPacket DriveKeys::answer(Core &core, const PadPacket &packet) {
-  Pad &pad = core.game->pad;
-  const auto held = static_cast<std::uint16_t>(~pad.buttons);
+std::uint16_t DriveKeys::buttons(Core &core, std::uint32_t port, std::uint16_t mask) {
+  Player &player = players_.at(port);
+  const auto held = static_cast<std::uint16_t>(~mask);
   const auto keys = static_cast<std::uint16_t>(held & (kDrive | kBrake));
   const bool driving = drivesKart(core);
   if (driving) {
-    hidden_ = 0;
-  } else if (driving_) {
-    hidden_ = keys;
+    player.hidden = 0;
+  } else if (player.driving) {
+    player.hidden = keys;
   }
-  driving_ = driving;
-  hidden_ &= keys;
-  const auto shown = static_cast<std::uint16_t>(keys & ~hidden_);
+  player.driving = driving;
+  player.hidden &= keys;
+  const auto shown = static_cast<std::uint16_t>(keys & ~player.hidden);
   auto pressed = static_cast<std::uint16_t>(held & ~keys);
   if ((shown & kDrive) != 0) {
     pressed |= driving ? kButtonCross : kButtonUp;
@@ -117,11 +117,17 @@ PadPacket DriveKeys::answer(Core &core, const PadPacket &packet) {
   if ((shown & kBrake) != 0) {
     pressed |= driving ? kButtonSquare | kButtonDown : kButtonDown;
   }
-  if (pressed == held) {
+  return static_cast<std::uint16_t>(~pressed);
+}
+
+PadPacket DriveKeys::answer(Core &core, const PadPacket &packet) {
+  Pad &pad = core.game->pad;
+  const std::uint16_t mask = buttons(core, 0, pad.buttons);
+  if (mask == pad.buttons) {
     return packet;
   }
-  pad.buttons = static_cast<std::uint16_t>(~pressed);
-  return pad.packet(pad.buttons, pad.sticks);
+  pad.buttons = mask;
+  return pad.packet(mask, pad.sticks);
 }
 
 } // namespace ctr::input
