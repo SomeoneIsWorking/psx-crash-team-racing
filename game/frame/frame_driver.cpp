@@ -63,7 +63,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
     widescreen_.latchPlan(projectionCore, view);
   });
 
-  const std::array<FieldOverrideBinding, 18> fieldOverrides{{
+  const std::array<FieldOverrideBinding, 19> fieldOverrides{{
       {native::kStartupGpuInit, "startup GPU VSync owner", onStartupGpuVSync},
       {native::kStartupDisplayInit, "startup display VSync owner", onStartupDisplayVSync},
       {native::kBootResourceWait, "boot resource wait owner", onBootResourceWait},
@@ -75,6 +75,7 @@ void FrameDriver::stepFrame(Core &core, uint32_t frame) {
       {native::kRaceFlagDraw, "race flag draw owner", onRaceFlagDraw},
       {native::kDmaCallback, "DMA callback registration owner", onDmaCallbackRegistration},
       {native::kLevelDraw1P, "1P level draw margin owner", onLevelDraw1P, native::kLevelDraw1PImage},
+      {native::kLevelDraw1P, "2P level draw margin owner", onLevelDraw2P, native::kLevelDraw2PImage},
       {native::kSkyDraw, "sky draw margin owner", onSkyDraw},
       {native::kSkyGlowDraw, "sky glow margin owner", onSkyGlowDraw},
       {native::kPauseScreenshot, "pause backdrop owner", savePauseBackdrop},
@@ -346,12 +347,22 @@ void FrameDriver::onLevelDraw1P(Core *core) {
   core->game->frameDriverAs<FrameDriver>().levelDraw_.draw(*core);
 }
 
+void FrameDriver::onLevelDraw2P(Core *core) {
+  core->game->frameDriverAs<FrameDriver>().levelDraw_.drawSplit(*core);
+}
+
 void FrameDriver::onSkyDraw(Core *core) {
   core->game->frameDriverAs<FrameDriver>().levelDraw_.drawSky(*core);
 }
 
 void FrameDriver::onSkyGlowDraw(Core *core) {
-  core->game->frameDriverAs<FrameDriver>().skyGlow_.draw(*core);
+  FrameDriver &driver = core->game->frameDriverAs<FrameDriver>();
+  // Called once a view; with a split screen on every level.
+  const uint32_t firstView = core->mem_r32(native::kGameTrackerPointer) + native::kTrackerPushBufferOffset;
+  if (core->r[psx::cpu::kA1] == firstView) {
+    driver.splitBars_.draw(*core);
+  }
+  driver.skyGlow_.draw(*core);
 }
 
 void FrameDriver::publishMeasuredProjection(Core &core) {

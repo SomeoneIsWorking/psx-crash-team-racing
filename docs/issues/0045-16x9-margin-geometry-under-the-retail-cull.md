@@ -36,3 +36,8 @@ Stays open.
 ## 2026-12-23
 Cortex Castle (`warp 10`), the first corner about three seconds into the race: a piece of the castle wall is missing
 in the right margin and the sky shows through it as a plain pink patch.
+
+## 2026-12-25
+Two people, one view above the other: `LevelDrawMargins` now owns overlay 227's `DrawLevelOvr2P` too, and the margins of both views fill in Crash Cove and
+Coco Park. What the block lists leave out is the same as with one view: near a wall a black or sky-coloured corner shows for a moment
+(Crash Cove, the bend after the start). Three and four views keep their 4:3 quarters, with black beside them.

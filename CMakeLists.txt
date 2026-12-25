@@ -87,6 +87,7 @@ add_library(
   game/video/race_flag_draw.cpp
   game/video/scene_cut.cpp
   game/video/sky_glow_margins.cpp
+  game/video/split_screen_bars.cpp
   game/video/widescreen_owner.cpp
 )
 target_include_directories(ctr_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/game" "${CMAKE_CURRENT_BINARY_DIR}")

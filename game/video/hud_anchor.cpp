@@ -81,6 +81,9 @@ bool isGroupInstance(Core &core, const GroupInstance &group, uint32_t tracker, u
          core.mem_r32(thread + native::kThreadTickOffset) == native::kUiThTickReward;
 }
 
+// One view, or two one above the other; three and four are quarters.
+constexpr uint32_t kFullWidthViews = 2u;
+
 // Longer than any list the instance pool can queue.
 constexpr uint32_t kRenderListLimit = 0x10000u;
 constexpr uint32_t kPacketCountShift = 24u;
@@ -98,11 +101,13 @@ bool calledFromRaceFrame(const Core &core) {
 template <std::size_t Index> void drawAnchored(Core *core) {
   constexpr Element element = kElements[Index];
   Core &c = *core;
-  if (element.fromRaceFrameOnly && !calledFromRaceFrame(c)) {
+  const uint32_t tracker = c.mem_r32(native::kGameTrackerPointer);
+  if ((element.fromRaceFrameOnly && !calledFromRaceFrame(c)) ||
+      c.mem_r8(tracker + native::kTrackerPlayerCountOffset) > kFullWidthViews) {
     guest::callOriginalToReturn(c, element.address, element.name);
     return;
   }
-  const uint32_t tracker = c.mem_r32(native::kGameTrackerPointer);
+  const uint32_t driver = c.r[psx::cpu::kA2]; // of a group's element
   const uint32_t buffer = c.mem_r32(tracker + native::kTrackerBackBufferOffset);
   const uint32_t first = c.mem_r32(buffer + native::kBufferPrimCursorOffset);
   guest::callOriginalToReturn(c, element.address, element.name);
@@ -113,7 +118,7 @@ template <std::size_t Index> void drawAnchored(Core *core) {
                                      c.game->guestDisplay.plan().nativeExtent.width / 2,
                                      element.row);
   if constexpr (element.group.has_value()) {
-    owner(c).shiftGroup(*element.group, dx);
+    owner(c).shiftGroup(*element.group, driver, dx);
   }
 }
 
@@ -149,8 +154,13 @@ std::span<const FieldOverrideBinding> HudAnchor::bindings() {
   return kBindings;
 }
 
-void HudAnchor::shiftGroup(Group group, int dx) {
-  shifts_[static_cast<std::size_t>(group)] = dx;
+void HudAnchor::shiftGroup(Group group, uint32_t driver, int dx) {
+  std::erase_if(shifts_, [&](const Shift &shift) {
+    return shift.group == group && shift.driver == driver;
+  });
+  if (dx != 0) {
+    shifts_.push_back({.group = group, .driver = driver, .dx = dx});
+  }
 }
 
 void HudAnchor::drawInstances(Core &core) {
@@ -160,13 +170,10 @@ void HudAnchor::drawInstances(Core &core) {
   const uint32_t first = core.mem_r32(primMem + native::kPrimMemCursorOffset);
   guest::callOriginalToReturn(core, native::kRenderBucketExecute, "RenderBucket_Execute");
   const auto shifts = std::exchange(shifts_, {});
-  if (std::ranges::all_of(shifts, [](int dx) {
-        return dx == 0;
-      })) {
+  if (shifts.empty()) {
     return;
   }
   const uint32_t tracker = core.mem_r32(native::kGameTrackerPointer);
-  const uint32_t driver = core.mem_r32(tracker + native::kTrackerDriversOffset);
   std::vector<Target> targets;
   for (uint32_t entry = 0; core.mem_r32(list + entry * native::kRenderListEntryBytes) != 0u; ++entry) {
     if (entry == kRenderListLimit) {
@@ -175,10 +182,12 @@ void HudAnchor::drawInstances(Core &core) {
     }
     const uint32_t instance =
         core.mem_r32(list + entry * native::kRenderListEntryBytes + native::kRenderListInstanceOffset);
-    for (std::size_t group = 0; group < shifts.size(); ++group) {
-      if (shifts[group] != 0 && isGroupInstance(core, kGroupInstances[group], tracker, driver, instance)) {
-        targets.push_back({.entry = entry, .dx = shifts[group]});
-      }
+    const auto shift = std::ranges::find_if(shifts, [&](const Shift &candidate) {
+      const GroupInstance &group = kGroupInstances[static_cast<std::size_t>(candidate.group)];
+      return isGroupInstance(core, group, tracker, candidate.driver, instance);
+    });
+    if (shift != shifts.end()) {
+      targets.push_back({.entry = entry, .dx = shift->dx});
     }
   }
   if (targets.empty()) {

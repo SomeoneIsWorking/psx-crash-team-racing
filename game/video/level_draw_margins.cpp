@@ -32,11 +32,17 @@ struct WindowedDraw {
   const char *name = "";
   uint32_t primMemRegister = 0;
   bool centresItself = false; // loads OFX from the view's rect; otherwise it projects with the frame's
+  uint32_t views = 1;         // drawn by one call, kPushBufferStride apart from the view argument on
 };
 constexpr WindowedDraw kLevel{.entry = native::kLevelDraw1P,
                               .name = "DrawLevelOvr1P",
                               .primMemRegister = native::kPrimMemArgumentRegister,
                               .centresItself = true};
+constexpr WindowedDraw kSplitLevel{.entry = native::kLevelDraw1P,
+                                   .name = "DrawLevelOvr2P",
+                                   .primMemRegister = native::kPrimMemArgumentRegister,
+                                   .centresItself = true,
+                                   .views = 2};
 constexpr WindowedDraw kSky{
     .entry = native::kSkyDraw, .name = "DrawSky_Full", .primMemRegister = native::kSkyPrimMemArgumentRegister};
 
@@ -110,47 +116,67 @@ collectMargins(const EmitMemory &mem, uint32_t ot, uint32_t first, uint32_t end,
   return margins;
 }
 
+// A view and its ordering table as the call found it.
+struct ViewTable {
+  uint32_t view = 0;
+  uint32_t orderingTable = 0;
+  std::array<uint32_t, native::kOrderingTableEntries> heads{};
+};
+
 void drawWithMargins(Core &core, const WindowedDraw &draw) {
   const EmitMemory mem(core);
   const std::array<uint32_t, 4> arguments{
       core.r[psx::cpu::kA0], core.r[psx::cpu::kA1], core.r[psx::cpu::kA2], core.r[psx::cpu::kA3]};
-  const uint32_t view = arguments[native::kViewArgumentRegister - psx::cpu::kA0];
+  const uint32_t firstView = arguments[native::kViewArgumentRegister - psx::cpu::kA0];
   const uint32_t primMem = arguments[draw.primMemRegister - psx::cpu::kA0];
   const auto &plan = core.game->guestDisplay.plan();
   const int nativeWidth = plan.nativeExtent.width;
-  const uint16_t width = mem.mem_r16(view + native::kViewRectWidthOffset);
-  const bool fullWidth = mem.mem_r16(view + native::kViewRectXOffset) == 0u && width == nativeWidth;
+  std::vector<ViewTable> views(draw.views);
+  bool fullWidth = true;
+  for (uint32_t index = 0; index < draw.views; ++index) {
+    ViewTable &table = views[index];
+    table.view = firstView + index * native::kPushBufferStride;
+    table.orderingTable = mem.mem_r32(table.view + native::kViewOrderingTableOffset);
+    fullWidth = fullWidth && mem.mem_r16(table.view + native::kViewRectXOffset) == 0u &&
+                mem.mem_r16(table.view + native::kViewRectWidthOffset) == nativeWidth;
+  }
   const int margin = plan.presentationHorizontalMargin;
   if (!fullWidth || margin <= 0) {
     guest::callOriginalToReturn(core, draw.entry, draw.name);
     return;
   }
-  const uint32_t ot = mem.mem_r32(view + native::kViewOrderingTableOffset);
-  std::array<uint32_t, native::kOrderingTableEntries> heads{};
-  mem.readWords(ot, heads);
+  for (ViewTable &table : views) {
+    mem.readWords(table.orderingTable, table.heads);
+  }
   const uint32_t first = mem.mem_r32(primMem + native::kPrimMemCursorOffset);
   guest::callOriginalToReturn(core, draw.entry, draw.name);
 
-  // The same call again from the same table and pool with guest time held and the view's rect spanning the drawn
+  // The same call again from the same tables and pool with guest time held and each view's rect spanning the drawn
   // columns (OFX, w / 2, moves right by the margin, the packed window reaches the right margin's edge). Every store
   // goes back; the polygons only it drew are read out first.
   std::vector<MarginPacket> margins;
   {
     psx::present::GuestRedraw redraw(core);
-    for (uint32_t entry = 0; entry < heads.size(); ++entry) {
-      if (mem.mem_r32(ot + entry * 4u) != heads[entry]) {
-        redraw.writeWord(ot + entry * 4u, heads[entry]);
+    for (const ViewTable &table : views) {
+      for (uint32_t entry = 0; entry < table.heads.size(); ++entry) {
+        if (mem.mem_r32(table.orderingTable + entry * 4u) != table.heads[entry]) {
+          redraw.writeWord(table.orderingTable + entry * 4u, table.heads[entry]);
+        }
       }
+      redraw.writeHalf(table.view + native::kViewRectWidthOffset, static_cast<uint16_t>(nativeWidth + 2 * margin));
     }
     redraw.writeWord(primMem + native::kPrimMemCursorOffset, first);
-    redraw.writeHalf(view + native::kViewRectWidthOffset, static_cast<uint16_t>(nativeWidth + 2 * margin));
     if (!draw.centresItself) {
       core.gte().writeControl(kGteOfx, core.gte().readControl(kGteOfx) + (static_cast<uint32_t>(margin) << 16));
     }
     if (!redraw.run(draw.entry, arguments)) {
       return;
     }
-    margins = collectMargins(mem, ot, first, mem.mem_r32(primMem + native::kPrimMemCursorOffset), margin, nativeWidth);
+    const uint32_t end = mem.mem_r32(primMem + native::kPrimMemCursorOffset);
+    for (const ViewTable &table : views) {
+      const auto found = collectMargins(mem, table.orderingTable, first, end, margin, nativeWidth);
+      margins.insert(margins.end(), found.begin(), found.end());
+    }
   }
   const uint32_t root = orderingTableHead(core, mem.mem_r32(native::kGameTrackerPointer));
   for (const MarginPacket &packet : margins) {
@@ -167,6 +193,10 @@ void drawWithMargins(Core &core, const WindowedDraw &draw) {
 
 void LevelDrawMargins::draw(Core &core) const {
   drawWithMargins(core, kLevel);
+}
+
+void LevelDrawMargins::drawSplit(Core &core) const {
+  drawWithMargins(core, kSplitLevel);
 }
 
 void LevelDrawMargins::drawSky(Core &core) const {

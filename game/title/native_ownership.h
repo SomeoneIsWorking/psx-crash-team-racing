@@ -90,7 +90,13 @@ inline constexpr uint32_t kPushBufferStride = 0x110u;
 inline constexpr uint32_t kPushBufferCount = 4u;
 // JitPools.instance: taken list first +0xC, maxItems +0x18, itemSize +0x1C, ptrPoolData +0x24.
 inline constexpr uint32_t kTrackerInstancePoolOffset = 0x18F8u;
-// drivers[8].
+// pushBuffer_UI.ptrOT, the HUD's ordering table over the whole screen; WindowDivsionLines puts the bars between the views
+// in its bucket 3, after the bucket that sets the drawing area.
+inline constexpr uint32_t kTrackerHudOrderingTableOffset = 0x147Cu;
+inline constexpr uint32_t kSplitBarBucket = 3u;
+// numPlyrCurrGame: the people in this race, one view each.
+inline constexpr uint32_t kTrackerPlayerCountOffset = 0x1CA8u;
+// drivers[8], the players first.
 inline constexpr uint32_t kTrackerDriversOffset = 0x24ECu;
 inline constexpr uint32_t kDriverCount = 8u;
 // ElimBG_SaveScreenshot_Full: the frame a race pauses, the 512x216 picture of back buffer gGT->swapchainIndex (+0xC, a
@@ -168,6 +174,8 @@ inline constexpr uint32_t kViewRollOffset = 0xAu;
 // (w, h); a polygon wholly left of column 0 or at or right of column w is rejected. a1 = view, a3 = primitive memory.
 inline constexpr uint32_t kLevelDraw1P = 0x800A0CBCu;
 inline constexpr std::string_view kLevelDraw1PImage = "BF0226";
+// DrawLevelOvr2P stands at the same address in overlay 227: one call draws both halves, a1 = the first of their views.
+inline constexpr std::string_view kLevelDraw2PImage = "BF0227";
 inline constexpr uint32_t kViewArgumentRegister = 5u;
 inline constexpr uint32_t kPrimMemArgumentRegister = 7u;
 // DrawSky_Full(skybox, view, primitive memory): the four eighths of the sky round the camera's heading. The same packed
