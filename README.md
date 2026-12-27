@@ -58,7 +58,7 @@ key and button can be changed in that menu, under Controls.
 | Look Behind | C | Press the right stick |
 | Change Camera | V | View |
 | Map or Speed, Skip Talk | M or Tab | Y |
-| Pause | P | Menu |
+| Pause | Esc, P | Menu |
 | Speed the game up | The key left of 1, held | None until you set one |
 | Quick save, quick load | F5, F9 | None until you set one |
 | Confirm, Back | Enter, Backspace | A, X or Y |
