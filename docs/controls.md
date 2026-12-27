@@ -1,7 +1,7 @@
 # Crash Team Racing's controls
 
 What the player does, and why each action sits where it does on keyboard, controller and touch screen. The keys are
-`game/input/controls.cpp`; every one can be changed in the port's menu (Esc, Controls). Sources: the published button list
+`game/input/controls.cpp`; every one can be changed in the port's menu (Options, Controls). Sources: the published button list
 ([psxdatacenter, SCUS-94426](https://psxdatacenter.com/games/U/C/SCUS-94426.html)) and the decomp (`VehPhysProc.c`, `RECTMENU.c`).
 
 ## From moment to moment
@@ -45,7 +45,8 @@ The camera follows the kart. Menus use the directions, Cross or Circle to choose
 | Look Behind | C | |
 | Change Camera | V | |
 | Map or Speed, Skip Talk | M, Tab | |
-| Pause | P | |
+| Pause | Esc, P | Esc also closes the pause menu |
+| Skip the logos | Esc, Enter, Space | A, B or Start on a controller too; the corner names Enter while one begins |
 | Confirm | Enter | menus answer Cross, not Start, so Enter is not Pause |
 | Back | Backspace | Triangle, which the screens name for it; Square goes back too, but would brake |
 | Speed Up | the key left of 1 | held, or on and off if the options say so; Tab, which other games have for it, is the map here |

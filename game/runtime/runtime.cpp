@@ -87,6 +87,14 @@ std::uint32_t Runtime::touchButtonsShown(Core &core) const {
   return input::touchButtonsShown(core);
 }
 
+psx::input::EscapeStep Runtime::escapeStep(Core &core) const {
+  return input::escapeStep(core);
+}
+
+bool Runtime::skippable(Core &core) const {
+  return input::skippable(core);
+}
+
 psx::input::PadPacket Runtime::padAnswer(Core &core, const psx::input::PadPacket &packet) {
   return session(core).driveKeys.answer(core, packet);
 }

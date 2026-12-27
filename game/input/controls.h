@@ -1,5 +1,6 @@
 #pragma once
 
+#include "escape_key.h"
 #include "host_input.h"
 #include "key_layout.h"
 #include "pad_delivery.h"
@@ -20,6 +21,9 @@ psx::input::KeyLayout keyLayout();
 psx::input::TouchLayout touchLayout();
 // Its buttons that mean something now: a race or a menu.
 std::uint32_t touchButtonsShown(Core &core);
+// What Esc does now (psx::game::GameRuntime::escapeStep), and whether Start ends what is on screen (skippable).
+psx::input::EscapeStep escapeStep(Core &core);
+bool skippable(Core &core);
 
 // Drive and Brake are one key each on a keyboard and mean two things: gas and brake while a kart is driven, up and down
 // in a menu. They arrive as the pad's stick presses, which the game never reads, so a recording holds the player's key,

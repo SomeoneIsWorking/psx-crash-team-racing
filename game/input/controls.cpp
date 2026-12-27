@@ -97,6 +97,17 @@ std::uint32_t touchButtonsShown(Core &core) {
   return core.mem_r16(core.r[psx::cpu::kGp] + native::kMaskHintActiveGpOffset) != 0u ? race | bit(Skip) : race;
 }
 
+EscapeStep escapeStep(Core &core) {
+  if ((core.mem_r32(native::kGameTracker + native::kTrackerGameModeOffset) & native::kGameModeAnyPause) != 0u) {
+    return EscapeStep::back(kButtonStart);
+  }
+  return drivesKart(core) ? EscapeStep::pause(kButtonStart) : EscapeStep{};
+}
+
+bool skippable(Core &core) {
+  return core.mem_r32(native::kGameTracker + native::kTrackerLevelIdOffset) == native::kNaughtyDogCrateLevel;
+}
+
 std::uint16_t DriveKeys::buttons(Core &core, std::uint32_t port, std::uint16_t mask) {
   Player &player = players_.at(port);
   const auto held = static_cast<std::uint16_t>(~mask);
