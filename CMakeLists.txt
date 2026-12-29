@@ -104,5 +104,6 @@ psxport_add_product(
   SOURCES game/product/catalog.cpp
   LIBRARIES ctr_game
 )
+psxport_add_first_run_page(ctr_port DIR assets/first_run)
 target_compile_features(ctr_port PRIVATE cxx_std_20)
 add_dependencies(ctr_port gen_gpu_shaders)

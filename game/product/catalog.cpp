@@ -22,6 +22,7 @@ constexpr psx::host::TitleIdentity kTitleIdentity{
     .discEnvVar = "PSXPORT_CTR_DISC",
     .discExecutablePath = identity::kDiscExecutablePath,
     .discCrc32 = "9A742438",
+    .firstRunPage = &psx::host::productFirstRunPage,
 };
 
 } // namespace
