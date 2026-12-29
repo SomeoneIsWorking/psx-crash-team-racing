@@ -6,7 +6,7 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your CTR: Crash Team Racing disc (.chd)",
+      "label": "CTR: Crash Team Racing disc (.chd)",
       "help": "A .chd image of the original PlayStation disc of CTR: Crash Team Racing.",
       "formats": [
         {
