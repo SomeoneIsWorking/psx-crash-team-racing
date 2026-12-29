@@ -41,6 +41,3 @@ the picture moves on every one of the 60 (`film_motion.py`), and on every second
 
 What is left out of these ranges is mostly issue 0045: for a moment a plain sky-coloured or black corner at the edge of a 16:9 picture.
 Three and four people see 4:3 quarters between black bars.
-
-`tools/trailer.py` steered the player by scripted button presses and was removed on 2026-12-30: nothing simulates a press (psxport issue
-0326). The next takes come from the title's own demos and from commands. What follows is how the first ones were made.
