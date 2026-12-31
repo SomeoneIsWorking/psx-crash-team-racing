@@ -10,3 +10,4 @@ Terminal=false
 Categories=Game;SportsGame;
 Keywords=Crash;CTR;Racing;Kart;PlayStation;Port;
 StartupNotify=true
+X-Psxport-Updates=true
