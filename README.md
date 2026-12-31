@@ -16,6 +16,8 @@ Play *CTR: Crash Team Racing* on your PC, from your own PlayStation disc.
 - **Autosave and Continue.** Adventure mode saves by itself each time you come back to the open world, and Continue at
   the top of the menu picks up from there. The saves you make yourself are kept separately.
 - **One list of saves.** Every save and autosave with its place and time. Nothing asks about a memory card.
+- **Speed up.** The game runs two, three or four times as fast while a key is held.
+- **Touch controls** with buttons made for the game, shown at the first touch.
 
 ## What you need
 
